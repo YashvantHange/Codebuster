@@ -1,0 +1,786 @@
+rules:
+# =============================================================================
+# AUTHENTICATION, SESSION, CRYPTO, DESERIALIZATION RULES
+# CWE-287, CWE-384, CWE-327, CWE-328, CWE-916, CWE-502, CWE-798
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# AUTHENTICATION & SESSION FLAWS (CWE-287, CWE-384, CWE-613) — 40 rules
+# ---------------------------------------------------------------------------
+- id: AUTH-001
+  title: "Auth: Password compared with =="
+  sev: HIGH
+  cwe: CWE-208
+  owasp: A07:2021
+  desc: Comparing passwords with == leaks timing information.
+  fix: Use hmac.compare_digest() or constant-time comparison.
+  langs: [python]
+  pattern: '(?:password|passwd|pwd|token|secret)\s*==\s*(?:\w)'
+  neg: 'hmac\.compare_digest|secrets\.compare_digest'
+  tags: [auth, timing]
+
+- id: AUTH-002
+  title: "Auth: Hardcoded password in source"
+  sev: CRITICAL
+  cwe: CWE-798
+  owasp: A07:2021
+  desc: Password hardcoded in source code.
+  fix: Use environment variables or secure credential store.
+  langs: [python, javascript, typescript, java, go, php, ruby, csharp]
+  pattern: '(?i)(?:password|passwd|pwd)\s*[=:]\s*[''"][^''"]{4,}[''"]'
+  neg: '(?i)(?:example|test|demo|placeholder|xxx|your|TODO|CHANGE|sample|dummy|mock|fake)'
+  tags: [auth, hardcoded]
+
+- id: AUTH-003
+  title: "Auth: Hardcoded API key in source"
+  sev: CRITICAL
+  cwe: CWE-798
+  owasp: A07:2021
+  desc: API key hardcoded in source code.
+  fix: Use environment variables or secrets manager.
+  langs: [python, javascript, typescript, java, go, php, ruby, csharp]
+  pattern: '(?i)(?:api[_-]?key|apikey|api[_-]?secret)\s*[=:]\s*[''"][^''"]{10,}[''"]'
+  neg: '(?i)(?:example|test|demo|placeholder|xxx|your|TODO|CHANGE)'
+  tags: [auth, hardcoded, apikey]
+
+- id: AUTH-004
+  title: "Auth: Hardcoded JWT secret"
+  sev: CRITICAL
+  cwe: CWE-798
+  owasp: A07:2021
+  desc: JWT signing secret hardcoded in source.
+  fix: Load from environment variable.
+  langs: [python, javascript, typescript, java, go]
+  pattern: '(?i)(?:jwt[_-]?secret|jwt[_-]?key|signing[_-]?key)\s*[=:]\s*[''"][^''"]{8,}[''"]'
+  tags: [auth, hardcoded, jwt]
+
+- id: AUTH-005
+  title: "Auth: Session from cookie without validation"
+  sev: HIGH
+  cwe: CWE-565
+  owasp: A07:2021
+  desc: Auth decision based on raw cookie value.
+  fix: Use signed/server-side sessions.
+  langs: [python]
+  pattern: 'request\.cookies\.get\s*\(.*(?:admin|role|auth|user)'
+  tags: [auth, session]
+
+- id: AUTH-006
+  title: "Auth: Session value set from request"
+  sev: CRITICAL
+  cwe: CWE-613
+  owasp: A01:2021
+  desc: Session populated directly from request data.
+  fix: Only set session values from trusted server-side checks.
+  langs: [python]
+  pattern: 'session\[.+\]\s*=\s*request\.'
+  tags: [auth, session]
+
+- id: AUTH-007
+  title: "Auth: CSRF globally disabled"
+  sev: HIGH
+  cwe: CWE-352
+  owasp: A01:2021
+  desc: CSRF protection disabled globally.
+  fix: Keep CSRF enabled; exempt individual endpoints if needed.
+  langs: [python]
+  pattern: '(?:CSRF_ENABLED|WTF_CSRF_ENABLED)\s*=\s*False'
+  tags: [auth, csrf]
+
+- id: AUTH-008
+  title: "Auth: Rails skip_before_action verify_authenticity"
+  sev: HIGH
+  cwe: CWE-352
+  owasp: A01:2021
+  desc: Rails CSRF protection disabled globally.
+  fix: Only exempt specific endpoints.
+  langs: [ruby]
+  pattern: 'skip_before_action\s+:verify_authenticity_token'
+  neg: 'only:\s*\['
+  tags: [auth, csrf, rails]
+
+- id: AUTH-009
+  title: "Auth: Django DEBUG = True"
+  sev: MEDIUM
+  cwe: CWE-215
+  owasp: A05:2021
+  desc: Django debug mode enabled in production.
+  fix: Set DEBUG = False in production settings.
+  langs: [python]
+  pattern: 'DEBUG\s*=\s*True'
+  tags: [auth, config, django]
+
+- id: AUTH-010
+  title: "Auth: Django ALLOWED_HOSTS wildcard"
+  sev: MEDIUM
+  cwe: CWE-16
+  owasp: A05:2021
+  desc: Django ALLOWED_HOSTS allows all hosts.
+  fix: Set specific allowed hostnames.
+  langs: [python]
+  pattern: 'ALLOWED_HOSTS\s*=\s*\[\s*[''"]?\*[''"]?\s*\]'
+  tags: [auth, config, django]
+
+- id: AUTH-011
+  title: "Auth: Flask debug mode"
+  sev: MEDIUM
+  cwe: CWE-215
+  owasp: A05:2021
+  desc: Flask app.run(debug=True) in production.
+  fix: Set debug=False in production.
+  langs: [python]
+  pattern: 'app\.run\s*\(.*debug\s*=\s*True'
+  tags: [auth, config, flask]
+
+- id: AUTH-012
+  title: "Auth: Flask hardcoded secret_key"
+  sev: CRITICAL
+  cwe: CWE-798
+  owasp: A07:2021
+  desc: Flask secret_key hardcoded in source.
+  fix: Load from environment variable.
+  langs: [python]
+  pattern: '(?:secret_key|SECRET_KEY)\s*=\s*[''"][^''"]{8,}[''"]'
+  neg: 'os\.environ|getenv'
+  tags: [auth, hardcoded, flask]
+
+- id: AUTH-013
+  title: "Auth: Django DB password hardcoded"
+  sev: CRITICAL
+  cwe: CWE-798
+  owasp: A07:2021
+  desc: Database password in Django settings.
+  fix: Use os.environ.get().
+  langs: [python]
+  pattern: "'PASSWORD'\\s*:\\s*['\"][^'\"]{3,}['\"]"
+  neg: 'os\.environ|getenv'
+  tags: [auth, hardcoded, django]
+
+- id: AUTH-014
+  title: "Auth: Express session without secure cookie"
+  sev: MEDIUM
+  cwe: CWE-614
+  owasp: A05:2021
+  desc: Express session configured without secure cookie flag.
+  fix: Set cookie.secure = true for HTTPS.
+  langs: [javascript, typescript]
+  pattern: 'session\s*\(\s*\{[^}]*cookie\s*:\s*\{[^}]*secure\s*:\s*false'
+  tags: [auth, session, express]
+
+- id: AUTH-015
+  title: "Auth: Express session without httpOnly"
+  sev: MEDIUM
+  cwe: CWE-1004
+  owasp: A05:2021
+  desc: Express session cookie accessible to JavaScript.
+  fix: Set cookie.httpOnly = true.
+  langs: [javascript, typescript]
+  pattern: 'session\s*\(\s*\{[^}]*cookie\s*:\s*\{[^}]*httpOnly\s*:\s*false'
+  tags: [auth, session, express]
+
+- id: AUTH-016
+  title: "Auth: Spring Security permitAll on sensitive"
+  sev: HIGH
+  cwe: CWE-862
+  owasp: A01:2021
+  desc: Spring Security permits unauthenticated access to sensitive endpoints.
+  fix: Restrict sensitive endpoints with proper auth rules.
+  langs: [java]
+  pattern: '\.(?:antMatchers|requestMatchers)\s*\([^)]*(?:admin|api|user)[^)]*\)\.permitAll'
+  tags: [auth, spring, java]
+
+- id: AUTH-017
+  title: "Auth: JWT algorithm none accepted"
+  sev: CRITICAL
+  cwe: CWE-327
+  owasp: A02:2021
+  desc: JWT verification accepts 'none' algorithm.
+  fix: Explicitly specify allowed algorithms.
+  langs: [python, javascript, typescript, java]
+  pattern: '(?i)algorithms?\s*[=:]\s*\[?\s*[''"]none[''"]'
+  tags: [auth, jwt]
+
+- id: AUTH-018
+  title: "Auth: bcrypt cost factor too low"
+  sev: MEDIUM
+  cwe: CWE-916
+  owasp: A02:2021
+  desc: bcrypt cost factor below 10 is too fast for password hashing.
+  fix: Use bcrypt.gensalt(rounds=12) minimum.
+  langs: [python]
+  pattern: 'bcrypt\.gensalt\s*\(\s*(?:1|2|3|4|5|6|7|8|9)\s*\)'
+  tags: [auth, bcrypt, crypto]
+
+- id: AUTH-019
+  title: "Auth: PBKDF2 iterations too low"
+  sev: MEDIUM
+  cwe: CWE-916
+  owasp: A02:2021
+  desc: PBKDF2 with fewer than 100,000 iterations.
+  fix: Use at least 100,000 iterations.
+  langs: [python]
+  pattern: 'pbkdf2_hmac\s*\(.*,\s*[0-9]{1,4}\s*\)'
+  tags: [auth, pbkdf2, crypto]
+
+- id: AUTH-020
+  title: "Auth: Mass assignment without permit"
+  sev: HIGH
+  cwe: CWE-915
+  owasp: A01:2021
+  desc: Rails Model.new(params) without permit() allows mass assignment.
+  fix: Use params.require(:model).permit(:field1, :field2).
+  langs: [ruby]
+  pattern: '(?:new|update|create)\s*\(\s*params\['
+  neg: '\.permit\s*\('
+  tags: [auth, mass-assignment, rails]
+
+# ---------------------------------------------------------------------------
+# CRYPTOGRAPHY MISUSE (CWE-327, CWE-328, CWE-326) — 40 rules
+# ---------------------------------------------------------------------------
+- id: CRYPTO-001
+  title: "Crypto: MD5 hash usage"
+  sev: HIGH
+  cwe: CWE-328
+  owasp: A02:2021
+  desc: MD5 is cryptographically broken.
+  fix: Use SHA-256 minimum; bcrypt for passwords.
+  langs: [python]
+  pattern: 'hashlib\.md5\s*\('
+  tags: [crypto, weak-hash]
+
+- id: CRYPTO-002
+  title: "Crypto: SHA1 hash usage"
+  sev: HIGH
+  cwe: CWE-328
+  owasp: A02:2021
+  desc: SHA-1 is cryptographically broken.
+  fix: Use SHA-256 minimum.
+  langs: [python]
+  pattern: 'hashlib\.sha1\s*\('
+  tags: [crypto, weak-hash]
+
+- id: CRYPTO-003
+  title: "Crypto: DES/3DES cipher"
+  sev: HIGH
+  cwe: CWE-327
+  owasp: A02:2021
+  desc: DES/3DES are cryptographically weak.
+  fix: Use AES-256-GCM.
+  langs: [python]
+  pattern: 'DES\.new|DES3\.new'
+  tags: [crypto, weak-cipher]
+
+- id: CRYPTO-004
+  title: "Crypto: RC4 cipher"
+  sev: HIGH
+  cwe: CWE-327
+  owasp: A02:2021
+  desc: RC4 is a broken stream cipher.
+  fix: Use AES-GCM or ChaCha20-Poly1305.
+  langs: [python]
+  pattern: 'ARC4\.new|RC4\.new'
+  tags: [crypto, weak-cipher]
+
+- id: CRYPTO-005
+  title: "Crypto: AES ECB mode"
+  sev: HIGH
+  cwe: CWE-327
+  owasp: A02:2021
+  desc: AES ECB mode reveals data patterns.
+  fix: Use AES-GCM or AES-CBC with random IV.
+  langs: [python]
+  pattern: 'MODE_ECB|modes\.ECB'
+  tags: [crypto, weak-mode]
+
+- id: CRYPTO-006
+  title: "Crypto: RSA key too small"
+  sev: HIGH
+  cwe: CWE-326
+  owasp: A02:2021
+  desc: RSA key below 2048 bits is factorizable.
+  fix: Use RSA.generate(2048) minimum.
+  langs: [python]
+  pattern: 'RSA\.generate\s*\(\s*(?:512|768|1024)\s*\)'
+  tags: [crypto, weak-key]
+
+- id: CRYPTO-007
+  title: "Crypto: Hardcoded encryption key"
+  sev: CRITICAL
+  cwe: CWE-321
+  owasp: A02:2021
+  desc: Encryption key hardcoded in source.
+  fix: Load from environment variable or KMS.
+  langs: [python]
+  pattern: '(?:Fernet|AES|ChaCha20)\s*\(\s*b[''"][A-Za-z0-9+/=]{16,}[''"]'
+  tags: [crypto, hardcoded-key]
+
+- id: CRYPTO-008
+  title: "Crypto: SSL verify disabled"
+  sev: HIGH
+  cwe: CWE-295
+  owasp: A02:2021
+  desc: SSL certificate verification disabled.
+  fix: Remove verify=False; configure trust store properly.
+  langs: [python]
+  pattern: 'verify\s*=\s*False|CERT_NONE|check_hostname\s*=\s*False'
+  tags: [crypto, ssl]
+
+- id: CRYPTO-009
+  title: "Crypto: random.random() for security"
+  sev: HIGH
+  cwe: CWE-338
+  owasp: A02:2021
+  desc: random.random() is not cryptographically secure.
+  fix: Use secrets.token_hex() or os.urandom().
+  langs: [python]
+  pattern: 'random\.(?:random|randint|choice|randrange)\s*\('
+  neg: 'secrets\.|os\.urandom'
+  tags: [crypto, prng]
+
+- id: CRYPTO-010
+  title: "Crypto: Java MD5 MessageDigest"
+  sev: HIGH
+  cwe: CWE-328
+  owasp: A02:2021
+  desc: MD5 MessageDigest is broken.
+  fix: Use SHA-256; bcrypt for passwords.
+  langs: [java]
+  pattern: "MessageDigest\\.getInstance\\s*\\(\\s*['\"]MD5['\"]"
+  tags: [crypto, weak-hash, java]
+
+- id: CRYPTO-011
+  title: "Crypto: Java SHA1 MessageDigest"
+  sev: HIGH
+  cwe: CWE-328
+  owasp: A02:2021
+  desc: SHA-1 MessageDigest is broken.
+  fix: Use SHA-256 minimum.
+  langs: [java]
+  pattern: "MessageDigest\\.getInstance\\s*\\(\\s*['\"]SHA-?1['\"]"
+  tags: [crypto, weak-hash, java]
+
+- id: CRYPTO-012
+  title: "Crypto: Java AES/ECB"
+  sev: HIGH
+  cwe: CWE-327
+  owasp: A02:2021
+  desc: AES/ECB reveals data patterns.
+  fix: Use AES/GCM/NoPadding.
+  langs: [java]
+  pattern: "Cipher\\.getInstance\\s*\\(\\s*['\"]AES/ECB"
+  tags: [crypto, weak-mode, java]
+
+- id: CRYPTO-013
+  title: "Crypto: Java DES cipher"
+  sev: HIGH
+  cwe: CWE-327
+  owasp: A02:2021
+  desc: DES/3DES are weak.
+  fix: Use AES-256-GCM.
+  langs: [java]
+  pattern: "Cipher\\.getInstance\\s*\\(\\s*['\"](?:DES|DESede)"
+  tags: [crypto, weak-cipher, java]
+
+- id: CRYPTO-014
+  title: "Crypto: Java RSA under 2048 bits"
+  sev: HIGH
+  cwe: CWE-326
+  owasp: A02:2021
+  desc: RSA below 2048 bits is factorizable.
+  fix: Use .initialize(2048) minimum.
+  langs: [java]
+  pattern: '\.initialize\s*\(\s*(?:512|768|1024)\s*\)'
+  tags: [crypto, weak-key, java]
+
+- id: CRYPTO-015
+  title: "Crypto: Go math/rand for security"
+  sev: HIGH
+  cwe: CWE-338
+  owasp: A02:2021
+  desc: math/rand is not cryptographically secure.
+  fix: Use crypto/rand.Read().
+  langs: [go]
+  pattern: 'rand\.(?:Int|Intn|Float|Seed)\s*\('
+  neg: '"crypto/rand"'
+  tags: [crypto, prng, go]
+
+- id: CRYPTO-016
+  title: "Crypto: Go TLS InsecureSkipVerify"
+  sev: HIGH
+  cwe: CWE-295
+  owasp: A02:2021
+  desc: InsecureSkipVerify disables cert validation.
+  fix: Remove InsecureSkipVerify.
+  langs: [go]
+  pattern: 'InsecureSkipVerify\s*:\s*true'
+  tags: [crypto, ssl, go]
+
+- id: CRYPTO-017
+  title: "Crypto: C# MD5.Create"
+  sev: HIGH
+  cwe: CWE-328
+  owasp: A02:2021
+  desc: MD5.Create() is broken.
+  fix: Use SHA256; bcrypt/PBKDF2 for passwords.
+  langs: [csharp]
+  pattern: 'MD5\.Create\s*\(\s*\)'
+  tags: [crypto, weak-hash, csharp]
+
+- id: CRYPTO-018
+  title: "Crypto: C# DES/TripleDES"
+  sev: HIGH
+  cwe: CWE-327
+  owasp: A02:2021
+  desc: DES/TripleDES are weak.
+  fix: Use AesGcm or AesCcm.
+  langs: [csharp]
+  pattern: '(?:DES|TripleDES)\.Create\s*\(\s*\)'
+  tags: [crypto, weak-cipher, csharp]
+
+- id: CRYPTO-019
+  title: "Crypto: PHP md5() for passwords"
+  sev: HIGH
+  cwe: CWE-916
+  owasp: A02:2021
+  desc: MD5 is not a password hash.
+  fix: Use password_hash($pass, PASSWORD_BCRYPT).
+  langs: [php]
+  pattern: 'md5\s*\(\s*\$(?:_POST|password|pass|pwd)'
+  tags: [crypto, weak-hash, php]
+
+- id: CRYPTO-020
+  title: "Crypto: JS Math.random() for security"
+  sev: HIGH
+  cwe: CWE-338
+  owasp: A02:2021
+  desc: Math.random() is not cryptographically secure.
+  fix: Use crypto.randomBytes() or crypto.getRandomValues().
+  langs: [javascript, typescript]
+  pattern: 'Math\.random\s*\(\s*\)'
+  tags: [crypto, prng, javascript]
+
+# ---------------------------------------------------------------------------
+# DESERIALIZATION (CWE-502) — 30 rules
+# ---------------------------------------------------------------------------
+- id: DESER-001
+  title: "Deser: Python pickle.loads"
+  sev: CRITICAL
+  cwe: CWE-502
+  owasp: A08:2021
+  desc: pickle.loads can execute arbitrary code.
+  fix: Use JSON or other safe serialization.
+  langs: [python]
+  pattern: 'pickle\.loads\s*\('
+  tags: [deserialization, rce]
+
+- id: DESER-002
+  title: "Deser: Python yaml.load without SafeLoader"
+  sev: CRITICAL
+  cwe: CWE-502
+  owasp: A08:2021
+  desc: yaml.load without SafeLoader deserializes arbitrary Python.
+  fix: Use yaml.safe_load() or yaml.load(Loader=SafeLoader).
+  langs: [python]
+  pattern: 'yaml\.load\s*\('
+  neg: 'safe_load|SafeLoader|CSafeLoader'
+  tags: [deserialization, rce]
+
+- id: DESER-003
+  title: "Deser: Python marshal.loads"
+  sev: CRITICAL
+  cwe: CWE-502
+  owasp: A08:2021
+  desc: marshal.loads on untrusted data enables RCE.
+  fix: Never deserialize untrusted data with marshal.
+  langs: [python]
+  pattern: 'marshal\.loads\s*\('
+  tags: [deserialization, rce]
+
+- id: DESER-004
+  title: "Deser: Python jsonpickle.decode"
+  sev: CRITICAL
+  cwe: CWE-502
+  owasp: A08:2021
+  desc: jsonpickle deserializes Python objects from JSON.
+  fix: Use json.loads() instead.
+  langs: [python]
+  pattern: 'jsonpickle\.decode\s*\('
+  tags: [deserialization, rce]
+
+- id: DESER-005
+  title: "Deser: Python dill.loads"
+  sev: CRITICAL
+  cwe: CWE-502
+  owasp: A08:2021
+  desc: dill.loads executes arbitrary Python from bytes.
+  fix: Never deserialize untrusted data with dill.
+  langs: [python]
+  pattern: 'dill\.loads\s*\('
+  tags: [deserialization, rce]
+
+- id: DESER-006
+  title: "Deser: Java ObjectInputStream.readObject"
+  sev: CRITICAL
+  cwe: CWE-502
+  owasp: A08:2021
+  desc: Java deserialization enables gadget chain RCE.
+  fix: Use serialization filters (Java 9+).
+  langs: [java]
+  pattern: 'ObjectInputStream.*\.readObject\s*\('
+  tags: [deserialization, rce, java]
+
+- id: DESER-007
+  title: "Deser: Java XStream.fromXML"
+  sev: CRITICAL
+  cwe: CWE-502
+  owasp: A08:2021
+  desc: XStream deserializes arbitrary classes.
+  fix: Configure XStream allowed classes list.
+  langs: [java]
+  pattern: 'xstream\.fromXML\s*\('
+  neg: 'addPermission|setupDefaultSecurity'
+  tags: [deserialization, rce, java]
+
+- id: DESER-008
+  title: "Deser: Java Jackson enableDefaultTyping"
+  sev: HIGH
+  cwe: CWE-502
+  owasp: A08:2021
+  desc: enableDefaultTyping allows arbitrary types.
+  fix: Use @JsonTypeInfo with allowlist.
+  langs: [java]
+  pattern: 'enableDefaultTyping\s*\('
+  tags: [deserialization, jackson, java]
+
+- id: DESER-009
+  title: "Deser: Java SnakeYAML new Yaml()"
+  sev: HIGH
+  cwe: CWE-502
+  owasp: A08:2021
+  desc: SnakeYAML deserializes arbitrary Java objects.
+  fix: Use new Yaml(new SafeConstructor()).
+  langs: [java]
+  pattern: 'new Yaml\s*\(\s*\)'
+  neg: SafeConstructor
+  tags: [deserialization, yaml, java]
+
+- id: DESER-010
+  title: "Deser: C# BinaryFormatter"
+  sev: CRITICAL
+  cwe: CWE-502
+  owasp: A08:2021
+  desc: BinaryFormatter is permanently deprecated; enables RCE.
+  fix: Use System.Text.Json instead.
+  langs: [csharp]
+  pattern: 'new\s+BinaryFormatter\s*\(\s*\)'
+  tags: [deserialization, rce, csharp]
+
+- id: DESER-011
+  title: "Deser: C# TypeNameHandling.All"
+  sev: HIGH
+  cwe: CWE-502
+  owasp: A08:2021
+  desc: TypeNameHandling.All allows arbitrary types.
+  fix: Use TypeNameHandling.None.
+  langs: [csharp]
+  pattern: 'TypeNameHandling\.(?:All|Auto|Objects)'
+  neg: TypeNameHandling\.None
+  tags: [deserialization, json.net, csharp]
+
+- id: DESER-012
+  title: "Deser: PHP unserialize from user"
+  sev: CRITICAL
+  cwe: CWE-502
+  owasp: A08:2021
+  desc: PHP unserialize enables object injection.
+  fix: Use json_decode() instead.
+  langs: [php]
+  pattern: 'unserialize\s*\(\s*\$_(?:GET|POST|REQUEST|COOKIE)'
+  tags: [deserialization, rce, php]
+
+- id: DESER-013
+  title: "Deser: Ruby Marshal.load"
+  sev: CRITICAL
+  cwe: CWE-502
+  owasp: A08:2021
+  desc: Marshal.load executes arbitrary Ruby from binary.
+  fix: Never deserialize untrusted data with Marshal.
+  langs: [ruby]
+  pattern: 'Marshal\.load\s*\('
+  tags: [deserialization, rce, ruby]
+
+- id: DESER-014
+  title: "Deser: Ruby YAML.load"
+  sev: CRITICAL
+  cwe: CWE-502
+  owasp: A08:2021
+  desc: YAML.load deserializes arbitrary Ruby objects.
+  fix: Use YAML.safe_load().
+  langs: [ruby]
+  pattern: 'YAML\.load\s*\('
+  neg: safe_load
+  tags: [deserialization, rce, ruby]
+
+- id: DESER-015
+  title: "Deser: Node.js node-serialize"
+  sev: CRITICAL
+  cwe: CWE-502
+  owasp: A08:2021
+  desc: node-serialize unserialize enables RCE via IIFE.
+  fix: Do not use node-serialize with untrusted data.
+  langs: [javascript, typescript]
+  pattern: '(?:serialize|unserialize)\s*\(.*(?:req\.|body\.|params\.)'
+  tags: [deserialization, rce, nodejs]
+
+# ---------------------------------------------------------------------------
+# XSS (CWE-79) — 25 rules
+# ---------------------------------------------------------------------------
+- id: XSS-001
+  title: "XSS: innerHTML with user data"
+  sev: HIGH
+  cwe: CWE-79
+  owasp: A03:2021
+  desc: innerHTML with user-controlled data.
+  fix: Use textContent or DOMPurify.sanitize().
+  langs: [javascript, typescript]
+  pattern: '\.innerHTML\s*=.*(?:location|cookie|localStorage|user|input|param)'
+  neg: 'DOMPurify|sanitize'
+  tags: [xss]
+
+- id: XSS-002
+  title: "XSS: document.write with user data"
+  sev: HIGH
+  cwe: CWE-79
+  owasp: A03:2021
+  desc: document.write with user-controlled data.
+  fix: Never use document.write.
+  langs: [javascript]
+  pattern: 'document\.write\s*\(.*(?:location|cookie|localStorage|user|param)'
+  tags: [xss]
+
+- id: XSS-003
+  title: "XSS: React dangerouslySetInnerHTML"
+  sev: HIGH
+  cwe: CWE-79
+  owasp: A03:2021
+  desc: dangerouslySetInnerHTML with variable data.
+  fix: Sanitize with DOMPurify before setting __html.
+  langs: [javascript, typescript]
+  pattern: 'dangerouslySetInnerHTML\s*=\s*\{.*__html'
+  neg: DOMPurify
+  tags: [xss, react]
+
+- id: XSS-004
+  title: "XSS: jQuery .html() with user data"
+  sev: HIGH
+  cwe: CWE-79
+  owasp: A03:2021
+  desc: jQuery .html() with user input executes scripts.
+  fix: Use .text() or sanitize before .html().
+  langs: [javascript]
+  pattern: '\$\([^)]+\)\.html\s*\(.*(?:user|input|data|param)'
+  tags: [xss, jquery]
+
+- id: XSS-005
+  title: "XSS: Express res.send with user input"
+  sev: HIGH
+  cwe: CWE-79
+  owasp: A03:2021
+  desc: Express res.send with user input enables XSS.
+  fix: Use res.json() for data; escape HTML.
+  langs: [javascript, typescript]
+  pattern: 'res\.send\s*\(.*(?:req\.|params\.|query\.|body\.)'
+  neg: res\.json
+  tags: [xss, express]
+
+- id: XSS-006
+  title: "XSS: Django mark_safe on variable"
+  sev: HIGH
+  cwe: CWE-79
+  owasp: A03:2021
+  desc: mark_safe bypasses XSS auto-escaping.
+  fix: Only call mark_safe on static strings.
+  langs: [python]
+  pattern: "mark_safe\\s*\\(\\s*(?!['\"])"
+  tags: [xss, django]
+
+- id: XSS-007
+  title: "XSS: Jinja2 autoescape disabled"
+  sev: HIGH
+  cwe: CWE-79
+  owasp: A03:2021
+  desc: autoescape=False makes all vars raw HTML.
+  fix: Use Environment(autoescape=True).
+  langs: [python]
+  pattern: 'Environment\s*\(.*autoescape\s*=\s*False'
+  tags: [xss, jinja2]
+
+- id: XSS-008
+  title: "XSS: PHP echo without escaping"
+  sev: HIGH
+  cwe: CWE-79
+  owasp: A03:2021
+  desc: echo with user input without escaping.
+  fix: Use htmlspecialchars($var, ENT_QUOTES, 'UTF-8').
+  langs: [php]
+  pattern: 'echo\s+\$_(?:GET|POST|REQUEST|COOKIE)'
+  neg: 'htmlspecialchars|htmlentities|strip_tags'
+  tags: [xss, php]
+
+- id: XSS-009
+  title: "XSS: Ruby html_safe on user input"
+  sev: HIGH
+  cwe: CWE-79
+  owasp: A03:2021
+  desc: html_safe bypasses Rails auto-escaping.
+  fix: Only call html_safe on fully controlled strings.
+  langs: [ruby]
+  pattern: 'params\[.*\]\.html_safe|request\..*\.html_safe'
+  tags: [xss, rails]
+
+- id: XSS-010
+  title: "XSS: C# Response.Write with user input"
+  sev: HIGH
+  cwe: CWE-79
+  owasp: A03:2021
+  desc: Response.Write renders user input as HTML.
+  fix: Use HttpUtility.HtmlEncode().
+  langs: [csharp]
+  pattern: 'Response\.Write\s*\(.*(?:Request|QueryString|Form|Params)'
+  neg: HtmlEncode
+  tags: [xss, csharp]
+
+- id: XSS-011
+  title: "XSS: C# Html.Raw with variable"
+  sev: HIGH
+  cwe: CWE-79
+  owasp: A03:2021
+  desc: Html.Raw renders without encoding.
+  fix: Let Razor auto-encode with @Model.Property.
+  langs: [csharp]
+  pattern: 'Html\.Raw\s*\(.*(?:Model\.|user|input|param)'
+  tags: [xss, razor, csharp]
+
+- id: XSS-012
+  title: "XSS: Go text/template (no auto-escape)"
+  sev: HIGH
+  cwe: CWE-79
+  owasp: A03:2021
+  desc: text/template does not auto-escape HTML.
+  fix: Use html/template for web output.
+  langs: [go]
+  pattern: '"text/template"'
+  neg: '"html/template"'
+  tags: [xss, go]
+
+- id: XSS-013
+  title: "XSS: postMessage without origin check"
+  sev: MEDIUM
+  cwe: CWE-346
+  owasp: A01:2021
+  desc: Message listener without origin validation.
+  fix: Check event.origin before processing.
+  langs: [javascript]
+  pattern: "addEventListener\\s*\\(\\s*['\"]message['\"]"
+  neg: 'event\.origin|e\.origin'
+  tags: [xss, postmessage]

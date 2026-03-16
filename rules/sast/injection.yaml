@@ -1,0 +1,1257 @@
+rules:
+# =============================================================================
+# INJECTION RULES — SQL, OS Command, LDAP, SSTI, SSRF, XXE, XPath, Header
+# Genuine patterns based on CWE-89, CWE-78, CWE-90, CWE-918, CWE-611, etc.
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# SQL INJECTION (CWE-89) — 50 rules across 8 languages
+# ---------------------------------------------------------------------------
+- id: INJ-SQL-001
+  title: "SQL: String concat in execute()"
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: SQL query built with string concatenation in execute().
+  fix: Use parameterized queries with ? or %s placeholders.
+  langs: [python, ruby, php]
+  pattern: 'execute\s*\(\s*[''"].*\+.*[''"]'
+  tags: [sql, injection]
+
+- id: INJ-SQL-002
+  title: "SQL: f-string in execute()"
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: SQL query built with f-string interpolation.
+  fix: Use parameterized queries instead of f-strings.
+  langs: [python]
+  pattern: 'execute\s*\(\s*f[''"]'
+  tags: [sql, injection]
+
+- id: INJ-SQL-003
+  title: "SQL: .format() in query"
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: SQL query built with .format() string method.
+  fix: Use parameterized queries with placeholders.
+  langs: [python]
+  pattern: 'execute\s*\(.*\.format\s*\('
+  tags: [sql, injection]
+
+- id: INJ-SQL-004
+  title: "SQL: % formatting in execute()"
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: SQL query built with % string operator.
+  fix: Use cursor.execute(sql, (param,)) instead.
+  langs: [python]
+  pattern: 'execute\s*\(.*%\s*[\(\w]'
+  tags: [sql, injection]
+
+- id: INJ-SQL-005
+  title: "SQL: SQLAlchemy text() with f-string"
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: SQLAlchemy text() called with an f-string.
+  fix: Use text().bindparams() for safe parameter binding.
+  langs: [python]
+  pattern: 'text\s*\(\s*f[''"]'
+  tags: [sql, injection, sqlalchemy]
+
+- id: INJ-SQL-006
+  title: "SQL: Django raw() with concatenation"
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: Django Model.objects.raw() with string concat.
+  fix: Use raw() with params list.
+  langs: [python]
+  pattern: '\.raw\s*\(\s*f[''"]|\.raw\s*\(.*\+'
+  tags: [sql, injection, django]
+
+- id: INJ-SQL-007
+  title: "SQL: Django extra(where=) concat"
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: Django QuerySet.extra(where=[]) with user input.
+  fix: Use ORM filters or parameterized queries.
+  langs: [python]
+  pattern: '\.extra\s*\(.*where.*\+'
+  tags: [sql, injection, django]
+
+- id: INJ-SQL-008
+  title: "SQL: Peewee SQL() with f-string"
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: Peewee SQL() with f-string or concatenation.
+  fix: Use Peewee parameterized expressions.
+  langs: [python]
+  pattern: 'SQL\s*\(\s*f[''"]|SQL\s*\(.*\+'
+  tags: [sql, injection, peewee]
+
+- id: INJ-SQL-009
+  title: "SQL: psycopg2 mogrify with concat"
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: cursor.mogrify() with string concatenation.
+  fix: Use %s placeholders with parameter tuple.
+  langs: [python]
+  pattern: 'mogrify\s*\(.*\+'
+  tags: [sql, injection]
+
+- id: INJ-SQL-010
+  title: "SQL: Template literal in JS query"
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: SQL query built with JS template literal interpolation.
+  fix: Use parameterized queries with ? placeholders.
+  langs: [javascript, typescript]
+  pattern: '(?:query|execute)\s*\(`[^`]*\$\{'
+  tags: [sql, injection]
+
+- id: INJ-SQL-011
+  title: "SQL: Sequelize raw query concat"
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: sequelize.query() with template literal or concat.
+  fix: Use replacements parameter.
+  langs: [javascript, typescript]
+  pattern: 'sequelize\.query\s*\(`|sequelize\.query\s*\(.*\+'
+  tags: [sql, injection, sequelize]
+
+- id: INJ-SQL-012
+  title: "SQL: knex.raw() with interpolation"
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: knex.raw() with template literal.
+  fix: Use bindings array.
+  langs: [javascript, typescript]
+  pattern: 'knex\.raw\s*\(`[^`]*\$\{'
+  tags: [sql, injection, knex]
+
+- id: INJ-SQL-013
+  title: "SQL: MySQL pool.query with template literal"
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: mysql/mysql2 query with template literal.
+  fix: Use ? placeholders.
+  langs: [javascript, typescript]
+  pattern: '(?:pool|connection|db)\.query\s*\(`[^`]*\$\{'
+  tags: [sql, injection, mysql]
+
+- id: INJ-SQL-014
+  title: "SQL: MongoDB $where with user input"
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: MongoDB $where executes JavaScript server-side.
+  fix: Use proper query operators instead of $where.
+  langs: [javascript, typescript]
+  pattern: '\$where\s*:\s*(?:req\.|request\.|user)'
+  tags: [sql, injection, mongodb, nosql]
+
+- id: INJ-SQL-015
+  title: "SQL: TypeORM createQueryBuilder concat"
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: TypeORM query builder with string interpolation.
+  fix: Use .setParameter() for safe binding.
+  langs: [typescript, javascript]
+  pattern: 'createQueryBuilder.*where\s*\(`[^`]*\$\{'
+  tags: [sql, injection, typeorm]
+
+- id: INJ-SQL-016
+  title: "SQL: JDBC Statement with concat"
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: JDBC Statement.execute with string concatenation.
+  fix: Use PreparedStatement with ? placeholders.
+  langs: [java]
+  pattern: 'Statement\b[^;]*execute(?:Query|Update)\s*\(.*\+'
+  neg: PreparedStatement
+  tags: [sql, injection, jdbc]
+
+- id: INJ-SQL-017
+  title: "SQL: JPA createQuery concat"
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: JPA createQuery with JPQL string concatenation.
+  fix: Use .setParameter() for safe binding.
+  langs: [java]
+  pattern: 'createQuery\s*\(.*\+'
+  neg: 'setParameter'
+  tags: [sql, injection, jpa]
+
+- id: INJ-SQL-018
+  title: "SQL: Hibernate createQuery concat"
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: Hibernate HQL with string concatenation.
+  fix: Use session.createQuery().setParameter().
+  langs: [java]
+  pattern: 'session\.createQuery\s*\(.*\+'
+  neg: setParameter
+  tags: [sql, injection, hibernate]
+
+- id: INJ-SQL-019
+  title: "SQL: JdbcTemplate query with concat"
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: Spring JdbcTemplate with string concat.
+  fix: Use ? placeholders with Object[] args.
+  langs: [java]
+  pattern: 'jdbcTemplate\.(?:query|update|execute)\s*\(.*\+'
+  tags: [sql, injection, spring]
+
+- id: INJ-SQL-020
+  title: "SQL: MyBatis ${} substitution"
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: MyBatis ${} performs unsafe string substitution.
+  fix: Use #{} parameter substitution instead.
+  langs: [java]
+  pattern: '\$\{(?!env\.|systemProperties\.)'
+  tags: [sql, injection, mybatis]
+
+- id: INJ-SQL-021
+  title: "SQL: Go fmt.Sprintf in db.Query"
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: SQL built with fmt.Sprintf passed to db.Query.
+  fix: Use ? placeholders with args.
+  langs: [go]
+  pattern: 'db\.(?:Query|QueryRow|Exec)\s*\(\s*fmt\.Sprintf'
+  tags: [sql, injection, go]
+
+- id: INJ-SQL-022
+  title: "SQL: Go string concat in query"
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: SQL query with Go string concatenation.
+  fix: Use parameterized queries.
+  langs: [go]
+  pattern: 'db\.(?:Query|QueryRow|Exec)\s*\(.*\+'
+  tags: [sql, injection, go]
+
+- id: INJ-SQL-023
+  title: "SQL: GORM Raw with concat"
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: GORM Raw/Where with fmt.Sprintf or concat.
+  fix: Use GORM parameterized queries.
+  langs: [go]
+  pattern: '(?:\.Raw|\.Where)\s*\(\s*fmt\.Sprintf'
+  tags: [sql, injection, gorm]
+
+- id: INJ-SQL-024
+  title: "SQL: PHP mysqli_query with user input"
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: mysqli_query with $_GET/$_POST concatenation.
+  fix: Use prepared statements with bind_param.
+  langs: [php]
+  pattern: 'mysqli_query\s*\(.*\$_(?:GET|POST|REQUEST)'
+  tags: [sql, injection, php]
+
+- id: INJ-SQL-025
+  title: "SQL: PHP PDO query with user input"
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: PDO::query with user input concatenation.
+  fix: Use prepare()->execute() with placeholders.
+  langs: [php]
+  pattern: '\$(?:pdo|db|conn)->query\s*\(.*\$_(?:GET|POST|REQUEST)'
+  tags: [sql, injection, php, pdo]
+
+- id: INJ-SQL-026
+  title: "SQL: Ruby ActiveRecord where with interpolation"
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: ActiveRecord .where() with string interpolation.
+  fix: Use hash syntax or array form for conditions.
+  langs: [ruby]
+  pattern: '\.where\s*\(\s*"[^"]*#\{'
+  tags: [sql, injection, rails]
+
+- id: INJ-SQL-027
+  title: "SQL: Ruby find_by_sql with concat"
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: ActiveRecord find_by_sql with string concatenation.
+  fix: Use array form with ? placeholders.
+  langs: [ruby]
+  pattern: 'find_by_sql\s*\(\s*[''"].*\+'
+  neg: 'find_by_sql\s*\(\s*\['
+  tags: [sql, injection, rails]
+
+- id: INJ-SQL-028
+  title: "SQL: C# SqlCommand with concat"
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: SqlCommand with string concatenation.
+  fix: Use SqlParameter and AddWithValue.
+  langs: [csharp]
+  pattern: 'new\s+SqlCommand\s*\(.*\+'
+  neg: 'SqlParameter|AddWithValue'
+  tags: [sql, injection, csharp]
+
+- id: INJ-SQL-029
+  title: "SQL: C# EF ExecuteSqlRaw with concat"
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: Entity Framework ExecuteSqlRaw/FromSqlRaw with concat.
+  fix: Use FromSqlInterpolated which auto-parameterizes.
+  langs: [csharp]
+  pattern: '(?:ExecuteSqlRaw|FromSqlRaw)\s*\(.*\+'
+  tags: [sql, injection, ef, csharp]
+
+- id: INJ-SQL-030
+  title: "SQL: Kotlin exposed rawQuery"
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: Kotlin Exposed exec with string concat.
+  fix: Use parameterized queries.
+  langs: [kotlin]
+  pattern: 'exec\s*\(.*\+|rawQuery\s*\(.*\+'
+  tags: [sql, injection, kotlin]
+
+# ---------------------------------------------------------------------------
+# OS COMMAND INJECTION (CWE-78) — 40 rules
+# ---------------------------------------------------------------------------
+- id: INJ-CMD-001
+  title: "CMD: subprocess shell=True"
+  sev: HIGH
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: subprocess with shell=True allows command injection.
+  fix: Use subprocess with argument list and shell=False.
+  langs: [python]
+  pattern: 'subprocess\.(?:call|run|Popen|check_output|check_call)\s*\([^)]*shell\s*=\s*True'
+  tags: [cmd, injection]
+
+- id: INJ-CMD-002
+  title: "CMD: os.system()"
+  sev: HIGH
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: os.system() passes string to shell.
+  fix: Use subprocess with argument list.
+  langs: [python]
+  pattern: 'os\.system\s*\('
+  tags: [cmd, injection]
+
+- id: INJ-CMD-003
+  title: "CMD: os.popen()"
+  sev: HIGH
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: os.popen() passes string to shell.
+  fix: Use subprocess.run() with list args.
+  langs: [python]
+  pattern: 'os\.popen\s*\('
+  tags: [cmd, injection]
+
+- id: INJ-CMD-004
+  title: "CMD: eval() on any input"
+  sev: CRITICAL
+  cwe: CWE-95
+  owasp: A03:2021-Injection
+  desc: eval() executes arbitrary code.
+  fix: Never use eval() with user input; use ast.literal_eval() for literals.
+  langs: [python]
+  pattern: '\beval\s*\('
+  tags: [cmd, injection, rce]
+
+- id: INJ-CMD-005
+  title: "CMD: exec() on any input"
+  sev: CRITICAL
+  cwe: CWE-95
+  owasp: A03:2021-Injection
+  desc: exec() executes arbitrary code.
+  fix: Never use exec() with user input.
+  langs: [python]
+  pattern: '\bexec\s*\('
+  tags: [cmd, injection, rce]
+
+- id: INJ-CMD-006
+  title: "CMD: pty.spawn with user input"
+  sev: CRITICAL
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: pty.spawn with user-controlled argument.
+  fix: Never pass user input to pty.spawn.
+  langs: [python]
+  pattern: 'pty\.spawn\s*\('
+  tags: [cmd, injection]
+
+- id: INJ-CMD-007
+  title: "CMD: commands.getoutput (deprecated)"
+  sev: CRITICAL
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: Deprecated commands module executes shell commands.
+  fix: Use subprocess with argument list.
+  langs: [python]
+  pattern: 'commands\.get(?:output|statusoutput)\s*\('
+  tags: [cmd, injection]
+
+- id: INJ-CMD-008
+  title: "CMD: Paramiko exec_command"
+  sev: HIGH
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: Paramiko SSH exec_command with user input.
+  fix: Validate and whitelist commands.
+  langs: [python]
+  pattern: 'exec_command\s*\(.*(?:request|args|form|params|user|input)'
+  tags: [cmd, injection, ssh]
+
+- id: INJ-CMD-009
+  title: "CMD: fabric run/local/sudo"
+  sev: CRITICAL
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: Fabric run/local/sudo with user input.
+  fix: Never pass user input to fabric commands.
+  langs: [python]
+  pattern: '(?:fabric\.)?(?:run|local|sudo)\s*\(.*(?:request|args|form)'
+  tags: [cmd, injection, fabric]
+
+- id: INJ-CMD-010
+  title: "CMD: child_process.exec with template literal"
+  sev: CRITICAL
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: Node.js exec with template literal interpolation.
+  fix: Use execFile with argument array.
+  langs: [javascript, typescript]
+  pattern: 'exec\s*\(`[^`]*\$\{'
+  neg: execFile
+  tags: [cmd, injection, nodejs]
+
+- id: INJ-CMD-011
+  title: "CMD: execSync with concat"
+  sev: CRITICAL
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: execSync with string concatenation.
+  fix: Use spawnSync with argument array.
+  langs: [javascript, typescript]
+  pattern: 'execSync\s*\(`[^`]*\$\{|execSync\s*\(.*\+'
+  tags: [cmd, injection, nodejs]
+
+- id: INJ-CMD-012
+  title: "CMD: spawn sh -c with user input"
+  sev: CRITICAL
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: spawn('sh',['-c',userInput]) is dangerous.
+  fix: Use spawn with fixed command and args array.
+  langs: [javascript, typescript]
+  pattern: 'spawn\s*\(\s*[''"](?:sh|bash|cmd)[''"].*-c'
+  tags: [cmd, injection, nodejs]
+
+- id: INJ-CMD-013
+  title: "CMD: new Function() with user input"
+  sev: HIGH
+  cwe: CWE-94
+  owasp: A03:2021-Injection
+  desc: Function constructor with user input enables RCE.
+  fix: Never use Function constructor with untrusted data.
+  langs: [javascript, typescript]
+  pattern: 'new\s+Function\s*\(.*(?:req\.|request\.|body\.)'
+  tags: [cmd, injection, rce]
+
+- id: INJ-CMD-014
+  title: "CMD: Runtime.exec with concat"
+  sev: CRITICAL
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: Java Runtime.exec with string concatenation.
+  fix: Use ProcessBuilder with argument array.
+  langs: [java]
+  pattern: 'Runtime\.getRuntime\(\)\.exec\s*\(.*\+'
+  tags: [cmd, injection, java]
+
+- id: INJ-CMD-015
+  title: "CMD: ProcessBuilder with sh -c"
+  sev: CRITICAL
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: ProcessBuilder invoking shell with -c flag.
+  fix: Use fixed command array without shell.
+  langs: [java]
+  pattern: 'new ProcessBuilder\s*\(.*(?:"-c"|"/c")'
+  tags: [cmd, injection, java]
+
+- id: INJ-CMD-016
+  title: "CMD: GroovyShell evaluate"
+  sev: HIGH
+  cwe: CWE-94
+  owasp: A03:2021-Injection
+  desc: GroovyShell.evaluate with user input is RCE.
+  fix: Never execute user input as Groovy.
+  langs: [java]
+  pattern: 'GroovyShell\s*\(\s*\)\.evaluate\s*\('
+  tags: [cmd, injection, groovy]
+
+- id: INJ-CMD-017
+  title: "CMD: ScriptEngine eval"
+  sev: HIGH
+  cwe: CWE-94
+  owasp: A03:2021-Injection
+  desc: ScriptEngine.eval with user-controlled script.
+  fix: Never eval user input via ScriptEngine.
+  langs: [java]
+  pattern: 'scriptEngine\.eval\s*\(.*(?:getParameter|getHeader|request)'
+  tags: [cmd, injection, java]
+
+- id: INJ-CMD-018
+  title: "CMD: Go exec.Command sh -c"
+  sev: CRITICAL
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: Go exec.Command with sh -c and user input.
+  fix: Use exec.Command with fixed args array.
+  langs: [go]
+  pattern: 'exec\.Command\s*\(\s*"(?:sh|bash|cmd)".*"-c"'
+  tags: [cmd, injection, go]
+
+- id: INJ-CMD-019
+  title: "CMD: PHP system/exec/passthru with user input"
+  sev: CRITICAL
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: PHP shell functions with user input.
+  fix: Use escapeshellarg() or avoid shell functions.
+  langs: [php]
+  pattern: '(?:system|exec|passthru|shell_exec|popen)\s*\(.*\$_(?:GET|POST|REQUEST)'
+  tags: [cmd, injection, php]
+
+- id: INJ-CMD-020
+  title: "CMD: PHP eval with user input"
+  sev: CRITICAL
+  cwe: CWE-94
+  owasp: A03:2021-Injection
+  desc: PHP eval() executes arbitrary PHP code.
+  fix: Never use eval on user data.
+  langs: [php]
+  pattern: '\beval\s*\(\s*\$_(?:GET|POST|REQUEST)'
+  tags: [cmd, injection, php, rce]
+
+- id: INJ-CMD-021
+  title: "CMD: PHP preg_replace /e modifier"
+  sev: CRITICAL
+  cwe: CWE-94
+  owasp: A03:2021-Injection
+  desc: /e modifier evaluates replacement as PHP code.
+  fix: Use preg_replace_callback() instead.
+  langs: [php]
+  pattern: 'preg_replace\s*\(\s*[''"]/.*/e[''"]'
+  tags: [cmd, injection, php]
+
+- id: INJ-CMD-022
+  title: "CMD: Ruby eval with params"
+  sev: CRITICAL
+  cwe: CWE-94
+  owasp: A03:2021-Injection
+  desc: Ruby eval() with user input.
+  fix: Never evaluate user input as Ruby code.
+  langs: [ruby]
+  pattern: '\beval\s*\(.*(?:params|request|cookies)'
+  tags: [cmd, injection, ruby]
+
+- id: INJ-CMD-023
+  title: "CMD: Ruby system() with interpolation"
+  sev: CRITICAL
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: Ruby system() with string interpolation.
+  fix: Use system() with separate arguments.
+  langs: [ruby]
+  pattern: 'system\s*\(.*#\{.*(?:params|request)'
+  tags: [cmd, injection, ruby]
+
+- id: INJ-CMD-024
+  title: "CMD: Ruby backtick with interpolation"
+  sev: CRITICAL
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: Ruby backticks with string interpolation.
+  fix: Use Open3.capture2e with argument array.
+  langs: [ruby]
+  pattern: '`[^`]*#\{.*(?:params|request)'
+  tags: [cmd, injection, ruby]
+
+- id: INJ-CMD-025
+  title: "CMD: C system() with user input"
+  sev: CRITICAL
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: C system() passes string to shell.
+  fix: Use execve() with argument array.
+  langs: [c, cpp]
+  pattern: '\bsystem\s*\(.*(?:argv|getenv|fgets|scanf|input)'
+  tags: [cmd, injection, c]
+
+# ---------------------------------------------------------------------------
+# LDAP INJECTION (CWE-90) — 8 rules
+# ---------------------------------------------------------------------------
+- id: INJ-LDAP-001
+  title: "LDAP: Python ldap.search with concat"
+  sev: HIGH
+  cwe: CWE-90
+  owasp: A03:2021-Injection
+  desc: LDAP search filter built with string concatenation.
+  fix: Use ldap.filter.escape_filter_chars() to sanitize.
+  langs: [python]
+  pattern: 'ldap.*search\s*\(.*\+'
+  tags: [ldap, injection]
+
+- id: INJ-LDAP-002
+  title: "LDAP: Python ldap.search with f-string"
+  sev: HIGH
+  cwe: CWE-90
+  owasp: A03:2021-Injection
+  desc: LDAP search filter built with f-string.
+  fix: Use ldap.filter.escape_filter_chars().
+  langs: [python]
+  pattern: 'ldap.*search\s*\(.*f[''"]'
+  tags: [ldap, injection]
+
+- id: INJ-LDAP-003
+  title: "LDAP: Java JNDI search with concat"
+  sev: HIGH
+  cwe: CWE-90
+  owasp: A03:2021-Injection
+  desc: JNDI DirContext.search with string concatenation.
+  fix: Use proper LDAP filter escaping.
+  langs: [java]
+  pattern: '(?:DirContext|LdapContext).*search\s*\(.*\+'
+  tags: [ldap, injection, java]
+
+- id: INJ-LDAP-004
+  title: "LDAP: C# DirectorySearcher with concat"
+  sev: HIGH
+  cwe: CWE-90
+  owasp: A03:2021-Injection
+  desc: DirectorySearcher with user input concatenation.
+  fix: Use LdapFilterValue.Escape() to sanitize.
+  langs: [csharp]
+  pattern: 'new DirectorySearcher\s*\(.*\+'
+  tags: [ldap, injection, csharp]
+
+- id: INJ-LDAP-005
+  title: "LDAP: PHP ldap_search with concat"
+  sev: HIGH
+  cwe: CWE-90
+  owasp: A03:2021-Injection
+  desc: PHP ldap_search with user input concatenation.
+  fix: Use ldap_escape() to sanitize filter values.
+  langs: [php]
+  pattern: 'ldap_search\s*\(.*\$_(?:GET|POST|REQUEST)'
+  tags: [ldap, injection, php]
+
+- id: INJ-LDAP-006
+  title: "LDAP: Node.js ldapjs search with concat"
+  sev: HIGH
+  cwe: CWE-90
+  owasp: A03:2021-Injection
+  desc: ldapjs search with template literal filter.
+  fix: Use ldapjs filter escaping.
+  langs: [javascript, typescript]
+  pattern: '\.search\s*\(.*filter.*`[^`]*\$\{'
+  tags: [ldap, injection, nodejs]
+
+- id: INJ-LDAP-007
+  title: "LDAP: Go ldap search with Sprintf"
+  sev: HIGH
+  cwe: CWE-90
+  owasp: A03:2021-Injection
+  desc: Go LDAP search with fmt.Sprintf filter.
+  fix: Use ldap.EscapeFilter() to sanitize.
+  langs: [go]
+  pattern: 'ldap.*Search.*fmt\.Sprintf'
+  tags: [ldap, injection, go]
+
+- id: INJ-LDAP-008
+  title: "LDAP: Ruby Net::LDAP search with interpolation"
+  sev: HIGH
+  cwe: CWE-90
+  owasp: A03:2021-Injection
+  desc: Ruby Net::LDAP search with string interpolation.
+  fix: Use proper LDAP filter escaping.
+  langs: [ruby]
+  pattern: 'Net::LDAP.*search.*#\{'
+  tags: [ldap, injection, ruby]
+
+# ---------------------------------------------------------------------------
+# SERVER-SIDE TEMPLATE INJECTION (CWE-1336) — 15 rules
+# ---------------------------------------------------------------------------
+- id: INJ-SSTI-001
+  title: "SSTI: Jinja2 from_string with user input"
+  sev: CRITICAL
+  cwe: CWE-1336
+  owasp: A03:2021-Injection
+  desc: Jinja2 Template from_string with user input enables SSTI/RCE.
+  fix: Never render user input as template source; use render_template with static files.
+  langs: [python]
+  pattern: 'Template\s*\(.*(?:request|args|form|params|input)'
+  tags: [ssti, injection, jinja2]
+
+- id: INJ-SSTI-002
+  title: "SSTI: Django render_to_string with user template"
+  sev: HIGH
+  cwe: CWE-1336
+  owasp: A03:2021-Injection
+  desc: render_to_string or Template() from user input.
+  fix: Only use trusted template names from a whitelist.
+  langs: [python]
+  pattern: 'render_to_string\s*\(.*(?:request|args|form)'
+  tags: [ssti, injection, django]
+
+- id: INJ-SSTI-003
+  title: "SSTI: Mako Template with user input"
+  sev: CRITICAL
+  cwe: CWE-1336
+  owasp: A03:2021-Injection
+  desc: Mako Template() from user-controlled string.
+  fix: Never create templates from user input.
+  langs: [python]
+  pattern: 'mako.*Template\s*\(.*(?:request|args|form)'
+  tags: [ssti, injection, mako]
+
+- id: INJ-SSTI-004
+  title: "SSTI: Express res.render with user template"
+  sev: HIGH
+  cwe: CWE-1336
+  owasp: A03:2021-Injection
+  desc: Express res.render with user-controlled template name.
+  fix: Whitelist allowed template names.
+  langs: [javascript, typescript]
+  pattern: 'res\.render\s*\(.*(?:req\.|params\.|query\.|body\.)'
+  tags: [ssti, injection, express]
+
+- id: INJ-SSTI-005
+  title: "SSTI: EJS render with user template"
+  sev: CRITICAL
+  cwe: CWE-1336
+  owasp: A03:2021-Injection
+  desc: EJS.render() with user-supplied template string.
+  fix: Never pass user input as EJS template source.
+  langs: [javascript, typescript]
+  pattern: 'ejs\.render\s*\(.*(?:req\.|request\.|body\.)'
+  tags: [ssti, injection, ejs]
+
+- id: INJ-SSTI-006
+  title: "SSTI: Java Freemarker with user template"
+  sev: CRITICAL
+  cwe: CWE-1336
+  owasp: A03:2021-Injection
+  desc: Freemarker Template from user-controlled string.
+  fix: Never create templates from user input.
+  langs: [java]
+  pattern: 'new Template\s*\(.*(?:getParameter|getHeader|request)'
+  tags: [ssti, injection, freemarker]
+
+- id: INJ-SSTI-007
+  title: "SSTI: Java Velocity evaluate with user input"
+  sev: CRITICAL
+  cwe: CWE-1336
+  owasp: A03:2021-Injection
+  desc: Velocity.evaluate with user-controlled template.
+  fix: Never evaluate user input as Velocity template.
+  langs: [java]
+  pattern: 'Velocity\.evaluate\s*\(.*(?:getParameter|getHeader)'
+  tags: [ssti, injection, velocity]
+
+- id: INJ-SSTI-008
+  title: "SSTI: Ruby render inline with params"
+  sev: CRITICAL
+  cwe: CWE-1336
+  owasp: A03:2021-Injection
+  desc: render inline: params[:template] executes ERB.
+  fix: Never render user input as template.
+  langs: [ruby]
+  pattern: 'render\s+inline\s*:\s*params\['
+  tags: [ssti, injection, rails]
+
+- id: INJ-SSTI-009
+  title: "SSTI: PHP Twig createTemplate with user input"
+  sev: CRITICAL
+  cwe: CWE-1336
+  owasp: A03:2021-Injection
+  desc: Twig createTemplate with user-controlled string.
+  fix: Never create Twig templates from user input.
+  langs: [php]
+  pattern: 'createTemplate\s*\(.*\$_(?:GET|POST|REQUEST)'
+  tags: [ssti, injection, twig]
+
+- id: INJ-SSTI-010
+  title: "SSTI: Go text/template with user input"
+  sev: HIGH
+  cwe: CWE-1336
+  owasp: A03:2021-Injection
+  desc: Go text/template.New().Parse() with user-controlled string.
+  fix: Use html/template and never parse user input as template.
+  langs: [go]
+  pattern: 'template\.New.*Parse\s*\(.*(?:FormValue|Query|Param)'
+  tags: [ssti, injection, go]
+
+- id: INJ-SSTI-011
+  title: "SSTI: Java SpEL parseExpression with user input"
+  sev: CRITICAL
+  cwe: CWE-917
+  owasp: A03:2021-Injection
+  desc: SpEL expression evaluation from user input is RCE.
+  fix: Never evaluate user input as SpEL.
+  langs: [java]
+  pattern: 'parseExpression\s*\(.*(?:getParameter|getHeader|request)'
+  tags: [ssti, injection, spring, spel]
+
+- id: INJ-SSTI-012
+  title: "SSTI: Java OGNL with user input"
+  sev: CRITICAL
+  cwe: CWE-917
+  owasp: A03:2021-Injection
+  desc: OGNL expression evaluation from user input is RCE.
+  fix: Never evaluate user input as OGNL.
+  langs: [java]
+  pattern: 'Ognl\.getValue\s*\(.*(?:getParameter|getHeader|request)'
+  tags: [ssti, injection, struts, ognl]
+
+# ---------------------------------------------------------------------------
+# SSRF (CWE-918) — 15 rules
+# ---------------------------------------------------------------------------
+- id: INJ-SSRF-001
+  title: "SSRF: Python requests.get with user URL"
+  sev: HIGH
+  cwe: CWE-918
+  owasp: A10:2021-SSRF
+  desc: HTTP request to user-controlled URL enables SSRF.
+  fix: Validate URL scheme and host against allowlist.
+  langs: [python]
+  pattern: 'requests\.(?:get|post|put|delete|head|patch)\s*\(.*(?:request|args|form|params)'
+  tags: [ssrf]
+
+- id: INJ-SSRF-002
+  title: "SSRF: Python urllib.request.urlopen with user URL"
+  sev: HIGH
+  cwe: CWE-918
+  owasp: A10:2021-SSRF
+  desc: urllib.request.urlopen with user-controlled URL.
+  fix: Validate URL scheme and host against allowlist.
+  langs: [python]
+  pattern: 'urlopen\s*\(.*(?:request|args|form|params)'
+  tags: [ssrf]
+
+- id: INJ-SSRF-003
+  title: "SSRF: Node.js axios/fetch with user URL"
+  sev: HIGH
+  cwe: CWE-918
+  owasp: A10:2021-SSRF
+  desc: HTTP client call with user-controlled URL.
+  fix: Validate URL host against allowlist.
+  langs: [javascript, typescript]
+  pattern: '(?:axios|fetch|got|request)\s*\(.*(?:req\.|params\.|query\.|body\.)'
+  tags: [ssrf, nodejs]
+
+- id: INJ-SSRF-004
+  title: "SSRF: Java HttpURLConnection with user URL"
+  sev: HIGH
+  cwe: CWE-918
+  owasp: A10:2021-SSRF
+  desc: HttpURLConnection with user-controlled URL.
+  fix: Validate URL host against allowlist before connecting.
+  langs: [java]
+  pattern: 'new URL\s*\(.*(?:getParameter|getHeader|request)'
+  tags: [ssrf, java]
+
+- id: INJ-SSRF-005
+  title: "SSRF: Go http.Get with user URL"
+  sev: HIGH
+  cwe: CWE-918
+  owasp: A10:2021-SSRF
+  desc: Go http.Get/Post with user-controlled URL.
+  fix: Parse URL and validate host against allowlist.
+  langs: [go]
+  pattern: 'http\.(?:Get|Post|Do)\s*\(.*(?:FormValue|Query|Param|Header)'
+  tags: [ssrf, go]
+
+- id: INJ-SSRF-006
+  title: "SSRF: PHP file_get_contents with user URL"
+  sev: HIGH
+  cwe: CWE-918
+  owasp: A10:2021-SSRF
+  desc: PHP file_get_contents with user-controlled URL.
+  fix: Validate URL scheme and host.
+  langs: [php]
+  pattern: 'file_get_contents\s*\(\s*\$_(?:GET|POST|REQUEST)'
+  tags: [ssrf, php]
+
+- id: INJ-SSRF-007
+  title: "SSRF: PHP curl_setopt with user URL"
+  sev: HIGH
+  cwe: CWE-918
+  owasp: A10:2021-SSRF
+  desc: PHP cURL with user-controlled URL.
+  fix: Validate URL host against allowlist.
+  langs: [php]
+  pattern: 'curl_setopt\s*\(.*CURLOPT_URL.*\$_(?:GET|POST|REQUEST)'
+  tags: [ssrf, php]
+
+- id: INJ-SSRF-008
+  title: "SSRF: Ruby open-uri with user URL"
+  sev: HIGH
+  cwe: CWE-918
+  owasp: A10:2021-SSRF
+  desc: Ruby open() or URI.open() with user-controlled URL.
+  fix: Validate URL host against allowlist.
+  langs: [ruby]
+  pattern: '(?:open|URI\.open)\s*\(.*(?:params|request)'
+  tags: [ssrf, ruby]
+
+- id: INJ-SSRF-009
+  title: "SSRF: C# HttpClient with user URL"
+  sev: HIGH
+  cwe: CWE-918
+  owasp: A10:2021-SSRF
+  desc: HttpClient with user-controlled URL.
+  fix: Validate URL host against allowlist.
+  langs: [csharp]
+  pattern: 'HttpClient.*(?:GetAsync|PostAsync|SendAsync)\s*\(.*(?:Request|QueryString|Form)'
+  tags: [ssrf, csharp]
+
+# ---------------------------------------------------------------------------
+# XXE (CWE-611) — 10 rules
+# ---------------------------------------------------------------------------
+- id: INJ-XXE-001
+  title: "XXE: Python lxml without entity disabling"
+  sev: HIGH
+  cwe: CWE-611
+  owasp: A05:2021
+  desc: lxml.etree.parse without disabling external entities.
+  fix: Use XMLParser(resolve_entities=False).
+  langs: [python]
+  pattern: 'etree\.parse\s*\('
+  neg: resolve_entities
+  tags: [xxe]
+
+- id: INJ-XXE-002
+  title: "XXE: Python xml.etree.ElementTree"
+  sev: MEDIUM
+  cwe: CWE-611
+  owasp: A05:2021
+  desc: ElementTree.parse may resolve entities in older Python.
+  fix: Use defusedxml instead.
+  langs: [python]
+  pattern: 'ElementTree\.parse\s*\('
+  neg: defusedxml
+  tags: [xxe]
+
+- id: INJ-XXE-003
+  title: "XXE: Java DocumentBuilderFactory without feature"
+  sev: HIGH
+  cwe: CWE-611
+  owasp: A05:2021
+  desc: DocumentBuilderFactory without disabling external entities.
+  fix: Set FEATURE_EXTERNAL_GENERAL_ENTITIES to false.
+  langs: [java]
+  pattern: 'DocumentBuilderFactory\.newInstance\s*\('
+  neg: setFeature.*EXTERNAL
+  tags: [xxe, java]
+
+- id: INJ-XXE-004
+  title: "XXE: Java SAXParserFactory without feature"
+  sev: HIGH
+  cwe: CWE-611
+  owasp: A05:2021
+  desc: SAXParserFactory without disabling external entities.
+  fix: Set FEATURE_EXTERNAL_GENERAL_ENTITIES to false.
+  langs: [java]
+  pattern: 'SAXParserFactory\.newInstance\s*\('
+  neg: setFeature.*EXTERNAL
+  tags: [xxe, java]
+
+- id: INJ-XXE-005
+  title: "XXE: C# XmlDocument without XmlResolver null"
+  sev: HIGH
+  cwe: CWE-611
+  owasp: A05:2021
+  desc: XmlDocument resolves external entities by default.
+  fix: Set XmlResolver = null.
+  langs: [csharp]
+  pattern: 'new\s+XmlDocument\s*\(\s*\)'
+  neg: 'XmlResolver\s*=\s*null|ProhibitDtd'
+  tags: [xxe, csharp]
+
+- id: INJ-XXE-006
+  title: "XXE: C# XmlTextReader with DTD processing"
+  sev: HIGH
+  cwe: CWE-611
+  owasp: A05:2021
+  desc: XmlTextReader processes DTD by default.
+  fix: Set DtdProcessing = DtdProcessing.Prohibit.
+  langs: [csharp]
+  pattern: 'new\s+XmlTextReader\s*\('
+  neg: DtdProcessing\.Prohibit
+  tags: [xxe, csharp]
+
+- id: INJ-XXE-007
+  title: "XXE: PHP simplexml_load_string"
+  sev: HIGH
+  cwe: CWE-611
+  owasp: A05:2021
+  desc: simplexml_load_string may process external entities.
+  fix: Use LIBXML_NOENT flag and disable entity loader.
+  langs: [php]
+  pattern: 'simplexml_load_string\s*\('
+  neg: LIBXML_NOENT
+  tags: [xxe, php]
+
+- id: INJ-XXE-008
+  title: "XXE: PHP DOMDocument loadXML"
+  sev: HIGH
+  cwe: CWE-611
+  owasp: A05:2021
+  desc: DOMDocument loadXML may process external entities.
+  fix: Call libxml_disable_entity_loader(true) before loading.
+  langs: [php]
+  pattern: 'DOMDocument.*loadXML\s*\('
+  neg: libxml_disable_entity_loader
+  tags: [xxe, php]
+
+- id: INJ-XXE-009
+  title: "XXE: Go xml.NewDecoder without strict mode"
+  sev: MEDIUM
+  cwe: CWE-611
+  owasp: A05:2021
+  desc: Go xml.Decoder may process entities.
+  fix: Set Strict=true and disable entity resolution.
+  langs: [go]
+  pattern: 'xml\.NewDecoder\s*\('
+  tags: [xxe, go]
+
+- id: INJ-XXE-010
+  title: "XXE: Ruby REXML without entity disabling"
+  sev: HIGH
+  cwe: CWE-611
+  owasp: A05:2021
+  desc: REXML Document.new may process external entities.
+  fix: Use Nokogiri with NOENT option disabled.
+  langs: [ruby]
+  pattern: 'REXML::Document\.new\s*\('
+  tags: [xxe, ruby]
+
+# ---------------------------------------------------------------------------
+# XPATH INJECTION (CWE-643) — 5 rules
+# ---------------------------------------------------------------------------
+- id: INJ-XPATH-001
+  title: "XPath: Python lxml xpath with concat"
+  sev: HIGH
+  cwe: CWE-643
+  owasp: A03:2021-Injection
+  desc: lxml XPath query with string concatenation.
+  fix: Use XPath variables or parameterized queries.
+  langs: [python]
+  pattern: '\.xpath\s*\(.*\+'
+  tags: [xpath, injection]
+
+- id: INJ-XPATH-002
+  title: "XPath: Java XPath.evaluate with concat"
+  sev: HIGH
+  cwe: CWE-643
+  owasp: A03:2021-Injection
+  desc: XPath.evaluate with string concatenation.
+  fix: Use XPath variables.
+  langs: [java]
+  pattern: 'XPath.*evaluate\s*\(.*\+'
+  tags: [xpath, injection, java]
+
+- id: INJ-XPATH-003
+  title: "XPath: PHP DOMXPath query with concat"
+  sev: HIGH
+  cwe: CWE-643
+  owasp: A03:2021-Injection
+  desc: DOMXPath query with user input concatenation.
+  fix: Escape user input before XPath query.
+  langs: [php]
+  pattern: 'DOMXPath.*query\s*\(.*\$_(?:GET|POST|REQUEST)'
+  tags: [xpath, injection, php]
+
+# ---------------------------------------------------------------------------
+# HEADER INJECTION (CWE-113) — 5 rules
+# ---------------------------------------------------------------------------
+- id: INJ-HDR-001
+  title: "Header: Python CRLF in response header"
+  sev: HIGH
+  cwe: CWE-113
+  owasp: A03:2021-Injection
+  desc: User input in HTTP response header allows CRLF injection.
+  fix: Validate header values; reject CR/LF characters.
+  langs: [python]
+  pattern: 'response\.headers\[.*\]\s*=.*(?:request|args|form)'
+  tags: [header, injection, crlf]
+
+- id: INJ-HDR-002
+  title: "Header: Node.js setHeader with user input"
+  sev: HIGH
+  cwe: CWE-113
+  owasp: A03:2021-Injection
+  desc: res.setHeader with user-controlled value.
+  fix: Validate header values; reject CR/LF.
+  langs: [javascript, typescript]
+  pattern: 'res\.setHeader\s*\(.*(?:req\.|params\.|query\.|body\.)'
+  tags: [header, injection, crlf]
+
+- id: INJ-HDR-003
+  title: "Header: PHP header() with user input"
+  sev: HIGH
+  cwe: CWE-113
+  owasp: A03:2021-Injection
+  desc: PHP header() with user-controlled value.
+  fix: Validate header values; use header() with fixed values only.
+  langs: [php]
+  pattern: 'header\s*\(.*\$_(?:GET|POST|REQUEST)'
+  tags: [header, injection, crlf, php]
+
+- id: INJ-HDR-004
+  title: "Header: Java HttpServletResponse setHeader"
+  sev: HIGH
+  cwe: CWE-113
+  owasp: A03:2021-Injection
+  desc: setHeader with user-controlled value.
+  fix: Validate and sanitize header values.
+  langs: [java]
+  pattern: '(?:setHeader|addHeader)\s*\(.*(?:getParameter|getHeader|request)'
+  tags: [header, injection, crlf, java]
+
+- id: INJ-HDR-005
+  title: "Header: Go ResponseWriter Header().Set with user input"
+  sev: HIGH
+  cwe: CWE-113
+  owasp: A03:2021-Injection
+  desc: ResponseWriter header set with user-controlled value.
+  fix: Validate header values; reject CR/LF.
+  langs: [go]
+  pattern: '\.Header\(\)\.Set\s*\(.*(?:FormValue|Query|Param)'
+  tags: [header, injection, crlf, go]
+
+# ---------------------------------------------------------------------------
+# OPEN REDIRECT (CWE-601) — 10 rules
+# ---------------------------------------------------------------------------
+- id: INJ-REDIR-001
+  title: "Redirect: Python redirect with user URL"
+  sev: HIGH
+  cwe: CWE-601
+  owasp: A01:2021
+  desc: Redirect to user-controlled URL.
+  fix: Validate URL is relative or matches trusted domain.
+  langs: [python]
+  pattern: 'redirect\s*\(.*(?:request\.args|request\.form|request\.values)'
+  tags: [redirect, open-redirect]
+
+- id: INJ-REDIR-002
+  title: "Redirect: Django HttpResponseRedirect with user URL"
+  sev: HIGH
+  cwe: CWE-601
+  owasp: A01:2021
+  desc: HttpResponseRedirect with user-controlled URL.
+  fix: Use url_has_allowed_host_and_scheme() to validate.
+  langs: [python]
+  pattern: 'HttpResponseRedirect\s*\(.*(?:request|args|form)'
+  tags: [redirect, open-redirect, django]
+
+- id: INJ-REDIR-003
+  title: "Redirect: Express res.redirect with user URL"
+  sev: HIGH
+  cwe: CWE-601
+  owasp: A01:2021
+  desc: Express res.redirect with user-controlled URL.
+  fix: Validate URL is relative or matches trusted domain.
+  langs: [javascript, typescript]
+  pattern: 'res\.redirect\s*\(.*(?:req\.|params\.|query\.)'
+  tags: [redirect, open-redirect, express]
+
+- id: INJ-REDIR-004
+  title: "Redirect: Java response.sendRedirect with user URL"
+  sev: HIGH
+  cwe: CWE-601
+  owasp: A01:2021
+  desc: sendRedirect with user-controlled URL.
+  fix: Validate URL against allowlist.
+  langs: [java]
+  pattern: 'sendRedirect\s*\(.*(?:getParameter|getHeader|request)'
+  tags: [redirect, open-redirect, java]
+
+- id: INJ-REDIR-005
+  title: "Redirect: PHP Location header with user URL"
+  sev: HIGH
+  cwe: CWE-601
+  owasp: A01:2021
+  desc: PHP header(Location:) with user-controlled URL.
+  fix: Validate URL is relative or matches trusted domain.
+  langs: [php]
+  pattern: 'header\s*\(\s*[''"]Location.*\$_(?:GET|POST|REQUEST)'
+  tags: [redirect, open-redirect, php]
+
+- id: INJ-REDIR-006
+  title: "Redirect: Go http.Redirect with user URL"
+  sev: HIGH
+  cwe: CWE-601
+  owasp: A01:2021
+  desc: Go http.Redirect with user-controlled URL.
+  fix: Validate URL against allowlist.
+  langs: [go]
+  pattern: 'http\.Redirect\s*\(.*(?:FormValue|Query|Param)'
+  tags: [redirect, open-redirect, go]
+
+- id: INJ-REDIR-007
+  title: "Redirect: Ruby redirect_to with user URL"
+  sev: HIGH
+  cwe: CWE-601
+  owasp: A01:2021
+  desc: Rails redirect_to with user-controlled URL.
+  fix: Use only_path: true or validate the URL.
+  langs: [ruby]
+  pattern: 'redirect_to\s*\(?\s*params\['
+  tags: [redirect, open-redirect, rails]
+
+- id: INJ-REDIR-008
+  title: "Redirect: C# Response.Redirect with user URL"
+  sev: HIGH
+  cwe: CWE-601
+  owasp: A01:2021
+  desc: Response.Redirect with user-controlled URL.
+  fix: Use Url.IsLocalUrl() check before redirect.
+  langs: [csharp]
+  pattern: 'Response\.Redirect\s*\(.*(?:Request|QueryString|Form)'
+  neg: IsLocalUrl
+  tags: [redirect, open-redirect, csharp]

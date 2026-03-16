@@ -1,0 +1,67 @@
+passive_checks:
+  - id: DAST-HDR-STS
+    sev: HIGH
+    title: Missing Strict-Transport-Security header
+    cwe: CWE-319
+    owasp: A05:2021-Security Misconfiguration
+    match:
+      type: header_missing
+      header: Strict-Transport-Security
+    desc: Missing HSTS header allows protocol downgrade attacks.
+    fix: Add Strict-Transport-Security header to HTTPS responses with an appropriate max-age.
+
+  - id: DAST-HDR-CSP
+    sev: MEDIUM
+    title: Missing Content-Security-Policy header
+    cwe: CWE-79
+    owasp: A03:2021-Injection
+    match:
+      type: header_missing
+      header: Content-Security-Policy
+    desc: Missing CSP header allows XSS attacks.
+    fix: Define a restrictive Content-Security-Policy header.
+
+  - id: DAST-HDR-XFO
+    sev: MEDIUM
+    title: Missing X-Frame-Options header
+    cwe: CWE-1021
+    owasp: A05:2021-Security Misconfiguration
+    match:
+      type: header_missing
+      header: X-Frame-Options
+    desc: Missing X-Frame-Options allows clickjacking attacks.
+    fix: Add X-Frame-Options SAMEORIGIN or DENY.
+
+  - id: DAST-HDR-XCTO
+    sev: LOW
+    title: Missing X-Content-Type-Options header
+    cwe: CWE-16
+    owasp: A05:2021-Security Misconfiguration
+    match:
+      type: header_missing
+      header: X-Content-Type-Options
+    desc: Missing X-Content-Type-Options allows MIME sniffing.
+    fix: Add X-Content-Type-Options: nosniff header.
+
+  - id: DAST-HDR-REFERRER
+    sev: LOW
+    title: Missing Referrer-Policy header
+    cwe: CWE-359
+    owasp: A05:2021-Security Misconfiguration
+    match:
+      type: header_missing
+      header: Referrer-Policy
+    desc: Missing Referrer-Policy may leak referrer information.
+    fix: Add an appropriate Referrer-Policy header (e.g., strict-origin-when-cross-origin).
+
+  - id: DAST-HDR-PERMISSIONS
+    sev: LOW
+    title: Missing Permissions-Policy header
+    cwe: CWE-693
+    owasp: A05:2021-Security Misconfiguration
+    match:
+      type: header_missing
+      header: Permissions-Policy
+    desc: Missing Permissions-Policy may allow unwanted browser features.
+    fix: Define a Permissions-Policy header restricting sensitive features.
+

@@ -1,0 +1,152 @@
+paths:
+  - path: "/.env"
+    sev: HIGH
+    title: Environment file exposed
+    cwe: CWE-538
+    owasp: A05:2021-Security Misconfiguration
+    desc: ".env environment configuration file exposed."
+  - path: "/.env.local"
+    sev: HIGH
+    title: Local environment file exposed
+    cwe: CWE-538
+    owasp: A05:2021-Security Misconfiguration
+    desc: "Local .env file exposed."
+  - path: "/.env.production"
+    sev: CRITICAL
+    title: Production environment file exposed
+    cwe: CWE-538
+    owasp: A05:2021-Security Misconfiguration
+    desc: "Production .env file exposed."
+  - path: "/config.php"
+    sev: HIGH
+    title: Configuration file exposed
+    cwe: CWE-200
+    owasp: A05:2021-Security Misconfiguration
+    desc: "PHP configuration file exposed."
+  - path: "/config.yml"
+    sev: HIGH
+    title: Configuration file exposed
+    cwe: CWE-200
+    owasp: A05:2021-Security Misconfiguration
+    desc: "YAML configuration file exposed."
+  - path: "/config.json"
+    sev: HIGH
+    title: Configuration file exposed
+    cwe: CWE-200
+    owasp: A05:2021-Security Misconfiguration
+    desc: "JSON configuration file exposed."
+  - path: "/settings.py"
+    sev: HIGH
+    title: Settings file exposed
+    cwe: CWE-200
+    owasp: A05:2021-Security Misconfiguration
+    desc: "Python settings file exposed."
+  - path: "/wp-config.php"
+    sev: HIGH
+    title: WordPress configuration exposed
+    cwe: CWE-200
+    owasp: A05:2021-Security Misconfiguration
+    desc: "WordPress configuration file exposed."
+  - path: "/web.config"
+    sev: MEDIUM
+    title: Web configuration exposed
+    cwe: CWE-200
+    owasp: A05:2021-Security Misconfiguration
+    desc: "Web server configuration file exposed."
+  - path: "/appsettings.json"
+    sev: HIGH
+    title: Application settings exposed
+    cwe: CWE-200
+    owasp: A05:2021-Security Misconfiguration
+    desc: ".NET appsettings.json exposed."
+  - path: "/.git/config"
+    sev: CRITICAL
+    title: Git configuration exposed
+    cwe: CWE-200
+    owasp: A05:2021-Security Misconfiguration
+    desc: "Git configuration file exposed."
+  - path: "/.git/HEAD"
+    sev: CRITICAL
+    title: Git repository exposed
+    cwe: CWE-200
+    owasp: A05:2021-Security Misconfiguration
+    desc: "Git repository metadata exposed."
+  - path: "/.svn/entries"
+    sev: HIGH
+    title: SVN repository exposed
+    cwe: CWE-200
+    owasp: A05:2021-Security Misconfiguration
+    desc: "Subversion metadata exposed."
+  - path: "/backup.zip"
+    sev: MEDIUM
+    title: Backup archive exposed
+    cwe: CWE-530
+    owasp: A05:2021-Security Misconfiguration
+    desc: "Backup ZIP file exposed."
+  - path: "/backup.sql"
+    sev: HIGH
+    title: Database backup exposed
+    cwe: CWE-530
+    owasp: A05:2021-Security Misconfiguration
+    desc: "Database backup SQL file exposed."
+  - path: "/admin"
+    sev: MEDIUM
+    title: Admin panel accessible
+    cwe: CWE-284
+    owasp: A01:2021-Broken Access Control
+    desc: "Admin panel exposed."
+  - path: "/admin/"
+    sev: MEDIUM
+    title: Admin panel accessible
+    cwe: CWE-284
+    owasp: A01:2021-Broken Access Control
+    desc: "Admin panel exposed."
+  - path: "/phpinfo.php"
+    sev: MEDIUM
+    title: phpinfo() exposed
+    cwe: CWE-200
+    owasp: A05:2021-Security Misconfiguration
+    desc: "phpinfo() page exposed."
+  - path: "/phpmyadmin"
+    sev: HIGH
+    title: phpMyAdmin exposed
+    cwe: CWE-200
+    owasp: A05:2021-Security Misconfiguration
+    desc: "phpMyAdmin interface exposed."
+  - path: "/actuator"
+    sev: MEDIUM
+    title: Spring Boot actuator exposed
+    cwe: CWE-200
+    owasp: A05:2021-Security Misconfiguration
+    desc: "Spring Boot actuator endpoints exposed."
+  - path: "/actuator/env"
+    sev: HIGH
+    title: Spring Boot environment exposed
+    cwe: CWE-200
+    owasp: A05:2021-Security Misconfiguration
+    desc: "Spring Boot /actuator/env endpoint exposed."
+  - path: "/.htaccess"
+    sev: LOW
+    title: htaccess file exposed
+    cwe: CWE-530
+    owasp: A05:2021-Security Misconfiguration
+    desc: ".htaccess file exposed."
+  - path: "/package.json"
+    sev: LOW
+    title: Package.json exposed
+    cwe: CWE-200
+    owasp: A05:2021-Security Misconfiguration
+    desc: "Node.js package.json exposed."
+  - path: "/swagger.json"
+    sev: MEDIUM
+    title: Swagger/OpenAPI schema exposed
+    cwe: CWE-200
+    owasp: A05:2021-Security Misconfiguration
+    desc: "Swagger/OpenAPI schema exposed."
+  - path: "/graphql"
+    sev: LOW
+    title: GraphQL endpoint exposed
+    cwe: CWE-200
+    owasp: A05:2021-Security Misconfiguration
+    desc: "GraphQL endpoint exposed."
+

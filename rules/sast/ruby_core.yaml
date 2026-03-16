@@ -1,0 +1,166 @@
+rules:
+- id: SAST-RB-EXEC-001
+  sev: CRITICAL
+  title: eval with user input
+  cwe: CWE-94
+  owasp: A03:2021
+  desc: eval executes arbitrary Ruby code
+  fix: Never evaluate user input as Ruby code
+  langs:
+  - ruby
+  pattern: \beval\s*\(.*(?:params|request|cookies)
+  neg: ''
+- id: SAST-RB-EXEC-002
+  sev: CRITICAL
+  title: send() arbitrary method
+  cwe: CWE-470
+  owasp: A03:2021
+  desc: Object.send(params[:method]) calls any method
+  fix: Use allowlist of permitted method names
+  langs:
+  - ruby
+  pattern: \.send\s*\(\s*params\[
+  neg: ''
+- id: SAST-RB-EXEC-003
+  sev: CRITICAL
+  title: constantize with user input
+  cwe: CWE-470
+  owasp: A03:2021
+  desc: params[:class].constantize instantiates arbitrary classes
+  fix: Use allowlist of permitted class names
+  langs:
+  - ruby
+  pattern: params\[.*\]\.(?:constantize|safe_constantize)
+  neg: ''
+- id: SAST-RB-EXEC-004
+  sev: CRITICAL
+  title: Marshal.load
+  cwe: CWE-502
+  owasp: A08:2021
+  desc: Marshal.load executes arbitrary Ruby from binary
+  fix: Never deserialize untrusted data with Marshal
+  langs:
+  - ruby
+  pattern: Marshal\.load\s*\(
+  neg: ''
+- id: SAST-RB-EXEC-005
+  sev: CRITICAL
+  title: YAML.load RCE
+  cwe: CWE-502
+  owasp: A08:2021
+  desc: YAML.load deserializes arbitrary Ruby objects
+  fix: Use YAML.safe_load()
+  langs:
+  - ruby
+  pattern: YAML\.load\s*\(
+  neg: safe_load
+- id: SAST-RB-EXEC-006
+  sev: CRITICAL
+  title: Backtick command injection
+  cwe: CWE-78
+  owasp: A03:2021
+  desc: Backticks with interpolation execute shell
+  fix: Use Open3.capture2e with argument array
+  langs:
+  - ruby
+  pattern: '`[^`]*#\{.*(?:params|request|cookies)'
+  neg: ''
+- id: SAST-RB-EXEC-007
+  sev: CRITICAL
+  title: system() injection
+  cwe: CWE-78
+  owasp: A03:2021
+  desc: system() with interpolation = command injection
+  fix: Use system('cmd',arg1,arg2) with separate args
+  langs:
+  - ruby
+  pattern: system\s*\(.*#\{.*(?:params|request|cookies)
+  neg: ''
+- id: SAST-RB-SQL-001
+  sev: CRITICAL
+  title: Rails interpolation SQL
+  cwe: CWE-89
+  owasp: A03:2021
+  desc: ActiveRecord .where() with string interpolation
+  fix: 'Use hash: Model.where(name: params[:name])'
+  langs:
+  - ruby
+  pattern: \.where\s*\(\s*"[^"]*#\{
+  neg: ''
+- id: SAST-RB-SQL-002
+  sev: CRITICAL
+  title: find_by_sql injection
+  cwe: CWE-89
+  owasp: A03:2021
+  desc: Model.find_by_sql with concat
+  fix: 'Use array form: find_by_sql([''WHERE id=?'',id])'
+  langs:
+  - ruby
+  pattern: find_by_sql\s*\(\s*[\"'].*\+
+  neg: find_by_sql\s*\(\s*\[
+- id: SAST-RB-XSS-001
+  sev: HIGH
+  title: html_safe on user input
+  cwe: CWE-79
+  owasp: A03:2021
+  desc: html_safe bypasses Rails auto-escaping
+  fix: Only call html_safe on fully controlled strings
+  langs:
+  - ruby
+  pattern: params\[.*\]\.html_safe|request\..*\.html_safe
+  neg: ''
+- id: SAST-RB-XSS-002
+  sev: HIGH
+  title: raw() with user input
+  cwe: CWE-79
+  owasp: A03:2021
+  desc: raw() renders HTML without escaping
+  fix: Use h() helper or sanitize first
+  langs:
+  - ruby
+  pattern: raw\s*\(\s*params\[|raw\s*\(\s*@?\w*user
+  neg: ''
+- id: SAST-RB-XSS-003
+  sev: HIGH
+  title: render inline injection
+  cwe: CWE-94
+  owasp: A03:2021
+  desc: 'render inline: params[:template] executes ERB'
+  fix: Never render user input as template
+  langs:
+  - ruby
+  pattern: render\s+inline\s*:\s*params\[
+  neg: ''
+- id: SAST-RB-MASS-001
+  sev: HIGH
+  title: Mass assignment without permit
+  cwe: CWE-915
+  owasp: A01:2021
+  desc: Model.new(params) without permit()
+  fix: Use params.require(:m).permit(:name,:email)
+  langs:
+  - ruby
+  pattern: (?:new|update|create)\s*\(\s*params\[(?!.*permit)
+  neg: \.permit\s*\(
+- id: SAST-RB-MISC-001
+  sev: HIGH
+  title: CSRF protection disabled
+  cwe: CWE-352
+  owasp: A01:2021
+  desc: skip_before_action :verify_authenticity_token
+  fix: Only exempt specific non-state-changing endpoints
+  langs:
+  - ruby
+  pattern: skip_before_action\s+:verify_authenticity_token
+  neg: only:\s*\[
+- id: SAST-RB-MISC-002
+  sev: HIGH
+  title: File.read with user path
+  cwe: CWE-22
+  owasp: A01:2021
+  desc: File.read with user-controlled path
+  fix: Use File.expand_path and verify prefix
+  langs:
+  - ruby
+  pattern: File\.(?:read|open|write)\s*\(.*params\[
+  neg: ''

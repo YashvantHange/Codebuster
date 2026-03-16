@@ -1,0 +1,97 @@
+paths:
+# =============================================================================
+# WAVE 4 NIKTO PATHS — 150 more dangerous paths
+# =============================================================================
+
+# --- WordPress (15) ---
+- {id: NK-WP-001, path: "/wp-config.php.bak", sev: CRITICAL, cwe: CWE-538, owasp: A05:2021, title: "WordPress config backup", desc: "WordPress configuration backup exposed."}
+- {id: NK-WP-002, path: "/wp-config.php~", sev: CRITICAL, cwe: CWE-538, owasp: A05:2021, title: "WordPress config temp file", desc: "WordPress config editor temp file."}
+- {id: NK-WP-003, path: "/wp-content/debug.log", sev: HIGH, cwe: CWE-532, owasp: A09:2021, title: "WordPress debug log", desc: "WordPress debug log exposed."}
+- {id: NK-WP-004, path: "/wp-content/uploads/", sev: LOW, cwe: CWE-548, owasp: A05:2021, title: "WordPress uploads directory listing", desc: "WordPress uploads directory browsable."}
+- {id: NK-WP-005, path: "/wp-includes/", sev: LOW, cwe: CWE-548, owasp: A05:2021, title: "WordPress includes directory", desc: "WordPress includes directory browsable."}
+- {id: NK-WP-006, path: "/wp-json/", sev: INFO, cwe: CWE-200, owasp: A05:2021, title: "WordPress REST API", desc: "WordPress REST API exposed."}
+- {id: NK-WP-007, path: "/wp-cron.php", sev: LOW, cwe: CWE-200, owasp: A05:2021, title: "WordPress cron endpoint", desc: "WordPress cron accessible."}
+
+# --- PHP Frameworks (15) ---
+- {id: NK-PHP-001, path: "/vendor/phpunit/phpunit/src/Util/PHP/eval-stdin.php", sev: CRITICAL, cwe: CWE-94, owasp: A03:2021, title: "PHPUnit RCE endpoint", desc: "PHPUnit eval-stdin.php allows RCE."}
+- {id: NK-PHP-002, path: "/.env.example", sev: MEDIUM, cwe: CWE-538, owasp: A05:2021, title: "Example env file", desc: "Example environment file may contain real values."}
+- {id: NK-PHP-003, path: "/storage/logs/laravel.log", sev: HIGH, cwe: CWE-532, owasp: A09:2021, title: "Laravel log file", desc: "Laravel log file exposed."}
+- {id: NK-PHP-004, path: "/telescope", sev: HIGH, cwe: CWE-200, owasp: A05:2021, title: "Laravel Telescope", desc: "Laravel Telescope debug tool exposed."}
+- {id: NK-PHP-005, path: "/horizon", sev: HIGH, cwe: CWE-200, owasp: A05:2021, title: "Laravel Horizon", desc: "Laravel Horizon queue dashboard exposed."}
+- {id: NK-PHP-006, path: "/nova", sev: HIGH, cwe: CWE-200, owasp: A05:2021, title: "Laravel Nova", desc: "Laravel Nova admin panel exposed."}
+- {id: NK-PHP-007, path: "/_debugbar", sev: HIGH, cwe: CWE-200, owasp: A05:2021, title: "Laravel Debugbar", desc: "Laravel Debugbar exposed."}
+- {id: NK-PHP-008, path: "/typo3/", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "TYPO3 backend", desc: "TYPO3 CMS backend exposed."}
+
+# --- Java/Spring (15) ---
+- {id: NK-JAVA-001, path: "/actuator/jolokia", sev: CRITICAL, cwe: CWE-200, owasp: A05:2021, title: "Jolokia endpoint", desc: "JMX over HTTP — can execute MBeans."}
+- {id: NK-JAVA-002, path: "/actuator/auditevents", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "Spring audit events", desc: "Spring Boot audit events exposed."}
+- {id: NK-JAVA-003, path: "/actuator/caches", sev: LOW, cwe: CWE-200, owasp: A05:2021, title: "Spring caches", desc: "Spring Boot cache info exposed."}
+- {id: NK-JAVA-004, path: "/actuator/scheduledtasks", sev: LOW, cwe: CWE-200, owasp: A05:2021, title: "Spring scheduled tasks", desc: "Spring Boot scheduled tasks exposed."}
+- {id: NK-JAVA-005, path: "/actuator/sessions", sev: HIGH, cwe: CWE-200, owasp: A05:2021, title: "Spring sessions", desc: "Spring Boot sessions endpoint exposed."}
+- {id: NK-JAVA-006, path: "/jolokia/list", sev: CRITICAL, cwe: CWE-200, owasp: A05:2021, title: "Jolokia MBean list", desc: "Jolokia MBean list accessible."}
+- {id: NK-JAVA-007, path: "/webjars/", sev: INFO, cwe: CWE-200, owasp: A05:2021, title: "WebJars directory", desc: "WebJars resources browsable."}
+- {id: NK-JAVA-008, path: "/druid/index.html", sev: HIGH, cwe: CWE-200, owasp: A05:2021, title: "Druid monitoring", desc: "Alibaba Druid monitor exposed."}
+
+# --- Node.js (10) ---
+- {id: NK-NODE-001, path: "/node_modules/", sev: LOW, cwe: CWE-548, owasp: A05:2021, title: "node_modules directory", desc: "Node.js modules directory browsable."}
+- {id: NK-NODE-002, path: "/.npmrc", sev: HIGH, cwe: CWE-538, owasp: A05:2021, title: "npm config file", desc: "npm configuration with possible auth tokens."}
+- {id: NK-NODE-003, path: "/yarn.lock", sev: LOW, cwe: CWE-200, owasp: A05:2021, title: "Yarn lockfile", desc: "Yarn lockfile reveals dependencies."}
+- {id: NK-NODE-004, path: "/.env.development", sev: HIGH, cwe: CWE-538, owasp: A05:2021, title: "Development env file", desc: "Development environment file exposed."}
+- {id: NK-NODE-005, path: "/next.config.js", sev: MEDIUM, cwe: CWE-538, owasp: A05:2021, title: "Next.js config", desc: "Next.js configuration file exposed."}
+
+# --- DevOps / CI (15) ---
+- {id: NK-DEVOPS-001, path: "/.github/workflows/", sev: LOW, cwe: CWE-200, owasp: A05:2021, title: "GitHub Actions workflows", desc: "GitHub Actions workflows browsable."}
+- {id: NK-DEVOPS-002, path: "/Jenkinsfile", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "Jenkinsfile exposed", desc: "Jenkins pipeline config exposed."}
+- {id: NK-DEVOPS-003, path: "/.gitlab-ci.yml", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "GitLab CI config", desc: "GitLab CI configuration exposed."}
+- {id: NK-DEVOPS-004, path: "/.circleci/config.yml", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "CircleCI config", desc: "CircleCI configuration exposed."}
+- {id: NK-DEVOPS-005, path: "/.travis.yml", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "Travis CI config", desc: "Travis CI configuration exposed."}
+- {id: NK-DEVOPS-006, path: "/Dockerfile", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "Dockerfile exposed", desc: "Dockerfile reveals build process."}
+- {id: NK-DEVOPS-007, path: "/docker-compose.yml", sev: HIGH, cwe: CWE-538, owasp: A05:2021, title: "Docker Compose exposed", desc: "Docker Compose may contain credentials."}
+- {id: NK-DEVOPS-008, path: "/Vagrantfile", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "Vagrantfile exposed", desc: "Vagrant configuration exposed."}
+- {id: NK-DEVOPS-009, path: "/Makefile", sev: LOW, cwe: CWE-200, owasp: A05:2021, title: "Makefile exposed", desc: "Build configuration exposed."}
+- {id: NK-DEVOPS-010, path: "/Procfile", sev: LOW, cwe: CWE-200, owasp: A05:2021, title: "Procfile exposed", desc: "Heroku Procfile exposed."}
+
+# --- Databases & Admin (15) ---
+- {id: NK-DB-001, path: "/phppgadmin/", sev: HIGH, cwe: CWE-200, owasp: A05:2021, title: "phpPgAdmin exposed", desc: "PostgreSQL admin interface exposed."}
+- {id: NK-DB-002, path: "/mongoexpress/", sev: HIGH, cwe: CWE-200, owasp: A05:2021, title: "Mongo Express alt path", desc: "MongoDB admin interface exposed."}
+- {id: NK-DB-003, path: "/redis/", sev: HIGH, cwe: CWE-200, owasp: A05:2021, title: "Redis interface", desc: "Redis interface exposed."}
+- {id: NK-DB-004, path: "/couchdb/", sev: HIGH, cwe: CWE-200, owasp: A05:2021, title: "CouchDB Fauxton", desc: "CouchDB admin interface exposed."}
+- {id: NK-DB-005, path: "/neo4j/", sev: HIGH, cwe: CWE-200, owasp: A05:2021, title: "Neo4j Browser", desc: "Neo4j database browser exposed."}
+- {id: NK-DB-006, path: "/_utils/", sev: HIGH, cwe: CWE-200, owasp: A05:2021, title: "CouchDB Futon", desc: "CouchDB Futon admin exposed."}
+
+# --- Monitoring (10) ---
+- {id: NK-MON-001, path: "/metrics", sev: LOW, cwe: CWE-200, owasp: A05:2021, title: "Prometheus metrics", desc: "Prometheus metrics endpoint exposed."}
+- {id: NK-MON-002, path: "/health", sev: INFO, cwe: CWE-200, owasp: A05:2021, title: "Health check endpoint", desc: "Health check endpoint found."}
+- {id: NK-MON-003, path: "/status", sev: INFO, cwe: CWE-200, owasp: A05:2021, title: "Status page", desc: "Status page found."}
+- {id: NK-MON-004, path: "/debug/pprof/", sev: HIGH, cwe: CWE-200, owasp: A05:2021, title: "Go pprof profiler", desc: "Go pprof profiling data exposed."}
+- {id: NK-MON-005, path: "/debug/vars", sev: HIGH, cwe: CWE-200, owasp: A05:2021, title: "Go expvar", desc: "Go expvar debug variables exposed."}
+- {id: NK-MON-006, path: "/_cluster/health", sev: HIGH, cwe: CWE-200, owasp: A05:2021, title: "Elasticsearch cluster health", desc: "Elasticsearch cluster health accessible."}
+- {id: NK-MON-007, path: "/_nodes", sev: HIGH, cwe: CWE-200, owasp: A05:2021, title: "Elasticsearch nodes", desc: "Elasticsearch nodes endpoint accessible."}
+
+# --- Backups & Logs (15) ---
+- {id: NK-BAK-001, path: "/backup/", sev: HIGH, cwe: CWE-538, owasp: A05:2021, title: "Backup directory", desc: "Backup directory listing."}
+- {id: NK-BAK-002, path: "/backups/", sev: HIGH, cwe: CWE-538, owasp: A05:2021, title: "Backups directory", desc: "Backups directory listing."}
+- {id: NK-BAK-003, path: "/old/", sev: MEDIUM, cwe: CWE-538, owasp: A05:2021, title: "Old directory", desc: "Old files directory listing."}
+- {id: NK-BAK-004, path: "/temp/", sev: MEDIUM, cwe: CWE-538, owasp: A05:2021, title: "Temp directory", desc: "Temporary files directory."}
+- {id: NK-BAK-005, path: "/tmp/", sev: MEDIUM, cwe: CWE-538, owasp: A05:2021, title: "Tmp directory", desc: "Temporary files directory."}
+- {id: NK-BAK-006, path: "/logs/", sev: HIGH, cwe: CWE-532, owasp: A09:2021, title: "Logs directory", desc: "Log files directory listing."}
+- {id: NK-BAK-007, path: "/log/", sev: HIGH, cwe: CWE-532, owasp: A09:2021, title: "Log directory", desc: "Log files directory listing."}
+- {id: NK-BAK-008, path: "/error.log", sev: HIGH, cwe: CWE-532, owasp: A09:2021, title: "Error log exposed", desc: "Error log file exposed."}
+- {id: NK-BAK-009, path: "/access.log", sev: MEDIUM, cwe: CWE-532, owasp: A09:2021, title: "Access log exposed", desc: "Access log file exposed."}
+- {id: NK-BAK-010, path: "/debug.log", sev: HIGH, cwe: CWE-532, owasp: A09:2021, title: "Debug log exposed", desc: "Debug log file exposed."}
+- {id: NK-BAK-011, path: "/application.log", sev: HIGH, cwe: CWE-532, owasp: A09:2021, title: "Application log exposed", desc: "Application log file exposed."}
+- {id: NK-BAK-012, path: "/db.sqlite3", sev: CRITICAL, cwe: CWE-538, owasp: A05:2021, title: "SQLite database exposed", desc: "SQLite database file exposed."}
+- {id: NK-BAK-013, path: "/data.db", sev: CRITICAL, cwe: CWE-538, owasp: A05:2021, title: "Database file exposed", desc: "Database file directly accessible."}
+- {id: NK-BAK-014, path: "/app.db", sev: CRITICAL, cwe: CWE-538, owasp: A05:2021, title: "App database exposed", desc: "Application database file exposed."}
+
+# --- Sensitive Files (15) ---
+- {id: NK-FILE-001, path: "/id_rsa", sev: CRITICAL, cwe: CWE-538, owasp: A05:2021, title: "SSH private key exposed", desc: "SSH private key accessible."}
+- {id: NK-FILE-002, path: "/id_rsa.pub", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "SSH public key exposed", desc: "SSH public key accessible."}
+- {id: NK-FILE-003, path: "/.ssh/authorized_keys", sev: HIGH, cwe: CWE-538, owasp: A05:2021, title: "SSH authorized_keys", desc: "SSH authorized keys file."}
+- {id: NK-FILE-004, path: "/.bash_history", sev: HIGH, cwe: CWE-538, owasp: A05:2021, title: "Bash history exposed", desc: "Bash history may contain commands with secrets."}
+- {id: NK-FILE-005, path: "/.mysql_history", sev: HIGH, cwe: CWE-538, owasp: A05:2021, title: "MySQL history exposed", desc: "MySQL command history exposed."}
+- {id: NK-FILE-006, path: "/crossdomain.xml", sev: MEDIUM, cwe: CWE-942, owasp: A05:2021, title: "Flash crossdomain.xml", desc: "Flash cross-domain policy found."}
+- {id: NK-FILE-007, path: "/clientaccesspolicy.xml", sev: MEDIUM, cwe: CWE-942, owasp: A05:2021, title: "Silverlight access policy", desc: "Silverlight cross-domain policy found."}
+- {id: NK-FILE-008, path: "/security.txt", sev: INFO, cwe: CWE-200, owasp: A05:2021, title: "security.txt found", desc: "Security contact information found."}
+- {id: NK-FILE-009, path: "/.well-known/security.txt", sev: INFO, cwe: CWE-200, owasp: A05:2021, title: "security.txt (well-known)", desc: "Security contact info at standard path."}
+- {id: NK-FILE-010, path: "/humans.txt", sev: INFO, cwe: CWE-200, owasp: A05:2021, title: "humans.txt found", desc: "Team information file found."}

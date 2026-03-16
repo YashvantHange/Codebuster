@@ -1,0 +1,48 @@
+templates:
+# =============================================================================
+# WAVE 5 — More Tech Detection, Exposed Services, File Disclosure
+# =============================================================================
+
+# --- Exposed Services (20) ---
+- {id: NT-SVC-REDIS, name: Redis Exposed, severity: HIGH, tags: [service, redis], requests: [{method: GET, path: ["/"], matchers: [{type: word, part: body, words: ["redis_version"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-SVC-MEMCACHED, name: Memcached Exposed, severity: HIGH, tags: [service, memcached], requests: [{method: GET, path: ["/"], matchers: [{type: word, part: body, words: ["STAT pid"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-SVC-KAFKA, name: Kafka Connect Exposed, severity: HIGH, tags: [service, kafka], requests: [{method: GET, path: ["/connectors"], matchers: [{type: status, part: status, values: [200]}]}]}
+- {id: NT-SVC-ZOOKEEPER, name: ZooKeeper Exposed, severity: HIGH, tags: [service, zookeeper], requests: [{method: GET, path: ["/commands"], matchers: [{type: word, part: body, words: ["zookeeper"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-SVC-MINIO-HEALTH, name: MinIO Health Check, severity: LOW, tags: [service, minio], requests: [{method: GET, path: ["/minio/health/live"], matchers: [{type: status, part: status, values: [200]}]}]}
+- {id: NT-SVC-VAULT-HEALTH, name: Vault Health, severity: LOW, tags: [service, vault], requests: [{method: GET, path: ["/v1/sys/health"], matchers: [{type: status, part: status, values: [200, 429, 472, 473, 501, 503]}]}]}
+- {id: NT-SVC-CONSUL-HEALTH, name: Consul Health, severity: LOW, tags: [service, consul], requests: [{method: GET, path: ["/v1/status/leader"], matchers: [{type: status, part: status, values: [200]}]}]}
+- {id: NT-SVC-NOMAD, name: Nomad API, severity: HIGH, tags: [service, nomad], requests: [{method: GET, path: ["/v1/agent/self"], matchers: [{type: word, part: body, words: ["config"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-SVC-KEYCLOAK, name: Keycloak Admin, severity: HIGH, tags: [service, keycloak], requests: [{method: GET, path: ["/auth/admin/"], matchers: [{type: word, part: body, words: ["Keycloak"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-SVC-MAILHOG, name: MailHog UI, severity: MEDIUM, tags: [service, mailhog], requests: [{method: GET, path: ["/"], matchers: [{type: word, part: body, words: ["MailHog"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-SVC-FLOWER, name: Celery Flower, severity: HIGH, tags: [service, celery, flower], requests: [{method: GET, path: ["/"], matchers: [{type: word, part: body, words: ["Flower"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-SVC-LOCUST, name: Locust Load Testing, severity: MEDIUM, tags: [service, locust], requests: [{method: GET, path: ["/"], matchers: [{type: word, part: body, words: ["Locust"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-SVC-SUPERSET, name: Apache Superset, severity: HIGH, tags: [service, superset], requests: [{method: GET, path: ["/login/"], matchers: [{type: word, part: body, words: ["Superset"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-SVC-METABASE, name: Metabase Dashboard, severity: HIGH, tags: [service, metabase], requests: [{method: GET, path: ["/"], matchers: [{type: word, part: body, words: ["Metabase"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-SVC-REDASH, name: Redash Dashboard, severity: HIGH, tags: [service, redash], requests: [{method: GET, path: ["/login"], matchers: [{type: word, part: body, words: ["Redash"]}, {type: status, part: status, values: [200]}]}]}
+
+# --- File Disclosure (15) ---
+- {id: NT-FILE-ENVBAK, name: ".env.bak Exposed", severity: CRITICAL, tags: [file, env], requests: [{method: GET, path: ["/.env.bak", "/.env.old", "/.env.save"], matchers: [{type: regex, part: body, pattern: "(?:DB_|APP_|SECRET|KEY|PASSWORD|TOKEN)"}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-FILE-GITCRED, name: Git Credentials, severity: CRITICAL, tags: [file, git], requests: [{method: GET, path: ["/.git-credentials", "/.gitconfig"], matchers: [{type: status, part: status, values: [200]}]}]}
+- {id: NT-FILE-DOCKERENV, name: Docker .dockerenv, severity: MEDIUM, tags: [file, docker], requests: [{method: GET, path: ["/.dockerenv"], matchers: [{type: status, part: status, values: [200]}]}]}
+- {id: NT-FILE-EDITORCONFIG, name: Editor Config, severity: INFO, tags: [file, editor], requests: [{method: GET, path: ["/.editorconfig", "/.vscode/settings.json"], matchers: [{type: status, part: status, values: [200]}]}]}
+- {id: NT-FILE-PROCFILE, name: Heroku Procfile, severity: LOW, tags: [file, heroku], requests: [{method: GET, path: ["/Procfile"], matchers: [{type: word, part: body, words: ["web:"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-FILE-TERRAFORM, name: Terraform State, severity: CRITICAL, tags: [file, terraform], requests: [{method: GET, path: ["/terraform.tfstate"], matchers: [{type: word, part: body, words: ["terraform_version"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-FILE-KUBECONFIG, name: Kubeconfig Exposed, severity: CRITICAL, tags: [file, k8s], requests: [{method: GET, path: ["/kubeconfig", "/.kube/config"], matchers: [{type: word, part: body, words: ["clusters:"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-FILE-AWSCRED, name: AWS Credentials File, severity: CRITICAL, tags: [file, aws], requests: [{method: GET, path: ["/.aws/credentials"], matchers: [{type: word, part: body, words: ["aws_access_key_id"]}, {type: status, part: status, values: [200]}]}]}
+
+# --- Tech Detection (20) ---
+- {id: NT-TECH-SVELTE, name: SvelteKit Detection, severity: INFO, tags: [tech, svelte], requests: [{method: GET, path: ["/"], matchers: [{type: word, part: body, words: ["svelte"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-TECH-REMIX, name: Remix Detection, severity: INFO, tags: [tech, remix], requests: [{method: GET, path: ["/"], matchers: [{type: word, part: body, words: ["remix"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-TECH-ASTRO, name: Astro Detection, severity: INFO, tags: [tech, astro], requests: [{method: GET, path: ["/"], matchers: [{type: word, part: body, words: ["astro"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-TECH-FASTAPI, name: FastAPI Detection, severity: INFO, tags: [tech, fastapi], requests: [{method: GET, path: ["/docs"], matchers: [{type: word, part: body, words: ["FastAPI"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-TECH-FLASK, name: Flask Detection, severity: INFO, tags: [tech, flask], requests: [{method: GET, path: ["/"], matchers: [{type: regex, part: headers, pattern: "Werkzeug|Flask"}]}]}
+- {id: NT-TECH-DJANGO-ADMIN, name: Django Admin, severity: MEDIUM, tags: [tech, django], requests: [{method: GET, path: ["/admin/login/"], matchers: [{type: word, part: body, words: ["Django administration"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-TECH-SPRING, name: Spring Boot Detection, severity: INFO, tags: [tech, spring], requests: [{method: GET, path: ["/actuator/info"], matchers: [{type: status, part: status, values: [200]}]}]}
+- {id: NT-TECH-EXPRESS, name: Express.js Detection, severity: INFO, tags: [tech, express], requests: [{method: GET, path: ["/"], matchers: [{type: regex, part: headers, pattern: "X-Powered-By.*Express"}]}]}
+- {id: NT-TECH-RAILS, name: Ruby on Rails Detection, severity: INFO, tags: [tech, rails], requests: [{method: GET, path: ["/"], matchers: [{type: regex, part: headers, pattern: "X-Request-Id|X-Runtime"}]}]}
+- {id: NT-TECH-ASPNET, name: ASP.NET Detection, severity: INFO, tags: [tech, aspnet], requests: [{method: GET, path: ["/"], matchers: [{type: regex, part: headers, pattern: "X-AspNet-Version|X-Powered-By.*ASP"}]}]}
+- {id: NT-TECH-PHP-VER, name: PHP Version Detection, severity: INFO, tags: [tech, php], requests: [{method: GET, path: ["/"], matchers: [{type: regex, part: headers, pattern: "X-Powered-By.*PHP"}]}]}
+- {id: NT-TECH-TOMCAT, name: Apache Tomcat Detection, severity: INFO, tags: [tech, tomcat], requests: [{method: GET, path: ["/"], matchers: [{type: regex, part: headers, pattern: "Server.*Apache-Coyote|Tomcat"}]}]}
+- {id: NT-TECH-IIS, name: IIS Detection, severity: INFO, tags: [tech, iis], requests: [{method: GET, path: ["/"], matchers: [{type: regex, part: headers, pattern: "Server.*IIS"}]}]}
+- {id: NT-TECH-CADDY, name: Caddy Server Detection, severity: INFO, tags: [tech, caddy], requests: [{method: GET, path: ["/"], matchers: [{type: regex, part: headers, pattern: "Server.*Caddy"}]}]}
+- {id: NT-TECH-ENVOY, name: Envoy Proxy Detection, severity: INFO, tags: [tech, envoy], requests: [{method: GET, path: ["/"], matchers: [{type: regex, part: headers, pattern: "server.*envoy|x-envoy"}]}]}

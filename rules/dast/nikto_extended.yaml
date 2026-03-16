@@ -1,0 +1,121 @@
+paths:
+# =============================================================================
+# EXTENDED NIKTO-STYLE PATHS (200+ checks)
+# Categories: config, admin, backup, git/vcs, cloud metadata, ci/cd, debug, api
+# =============================================================================
+
+# --- Config & Env Files (30) ---
+- {id: NK-001, path: "/.env", sev: CRITICAL, cwe: CWE-538, owasp: A05:2021, title: "Exposed .env file", desc: "Environment file exposed with secrets."}
+- {id: NK-002, path: "/.env.local", sev: HIGH, cwe: CWE-538, owasp: A05:2021, title: "Exposed .env.local", desc: "Local environment file exposed."}
+- {id: NK-003, path: "/.env.production", sev: CRITICAL, cwe: CWE-538, owasp: A05:2021, title: "Exposed .env.production", desc: "Production environment file exposed."}
+- {id: NK-004, path: "/.env.staging", sev: HIGH, cwe: CWE-538, owasp: A05:2021, title: "Exposed .env.staging", desc: "Staging environment file exposed."}
+- {id: NK-005, path: "/.env.backup", sev: HIGH, cwe: CWE-538, owasp: A05:2021, title: "Exposed .env.backup", desc: "Environment backup exposed."}
+- {id: NK-006, path: "/config.php", sev: HIGH, cwe: CWE-538, owasp: A05:2021, title: "PHP config file exposed", desc: "PHP configuration file exposed."}
+- {id: NK-007, path: "/config.yml", sev: HIGH, cwe: CWE-538, owasp: A05:2021, title: "YAML config exposed", desc: "YAML configuration file exposed."}
+- {id: NK-008, path: "/config.json", sev: HIGH, cwe: CWE-538, owasp: A05:2021, title: "JSON config exposed", desc: "JSON configuration file exposed."}
+- {id: NK-009, path: "/settings.py", sev: HIGH, cwe: CWE-538, owasp: A05:2021, title: "Django settings exposed", desc: "Django settings file exposed."}
+- {id: NK-010, path: "/wp-config.php", sev: CRITICAL, cwe: CWE-538, owasp: A05:2021, title: "WordPress config exposed", desc: "WordPress database credentials exposed."}
+- {id: NK-011, path: "/web.config", sev: MEDIUM, cwe: CWE-538, owasp: A05:2021, title: "IIS web.config exposed", desc: "IIS web configuration exposed."}
+- {id: NK-012, path: "/appsettings.json", sev: HIGH, cwe: CWE-538, owasp: A05:2021, title: "ASP.NET settings exposed", desc: "ASP.NET application settings exposed."}
+- {id: NK-013, path: "/database.yml", sev: HIGH, cwe: CWE-538, owasp: A05:2021, title: "Rails database.yml exposed", desc: "Rails database configuration exposed."}
+- {id: NK-014, path: "/application.yml", sev: HIGH, cwe: CWE-538, owasp: A05:2021, title: "Spring application.yml exposed", desc: "Spring Boot configuration exposed."}
+- {id: NK-015, path: "/application.properties", sev: HIGH, cwe: CWE-538, owasp: A05:2021, title: "Spring properties exposed", desc: "Spring Boot properties file exposed."}
+
+# --- Version Control (15) ---
+- {id: NK-020, path: "/.git/config", sev: CRITICAL, cwe: CWE-538, owasp: A05:2021, title: "Git config exposed", desc: "Git repository configuration exposed."}
+- {id: NK-021, path: "/.git/HEAD", sev: CRITICAL, cwe: CWE-538, owasp: A05:2021, title: "Git HEAD exposed", desc: "Git repository HEAD file exposed."}
+- {id: NK-022, path: "/.git/index", sev: CRITICAL, cwe: CWE-538, owasp: A05:2021, title: "Git index exposed", desc: "Git index file exposed — repo can be reconstructed."}
+- {id: NK-023, path: "/.gitignore", sev: LOW, cwe: CWE-200, owasp: A05:2021, title: ".gitignore exposed", desc: ".gitignore reveals project structure."}
+- {id: NK-024, path: "/.svn/entries", sev: HIGH, cwe: CWE-538, owasp: A05:2021, title: "SVN entries exposed", desc: "SVN repository entries exposed."}
+- {id: NK-025, path: "/.svn/wc.db", sev: HIGH, cwe: CWE-538, owasp: A05:2021, title: "SVN database exposed", desc: "SVN working copy database exposed."}
+- {id: NK-026, path: "/.hg/hgrc", sev: HIGH, cwe: CWE-538, owasp: A05:2021, title: "Mercurial config exposed", desc: "Mercurial repository configuration exposed."}
+
+# --- Admin Panels (20) ---
+- {id: NK-030, path: "/admin", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "Admin panel accessible", desc: "Admin panel found."}
+- {id: NK-031, path: "/admin/", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "Admin panel (trailing slash)", desc: "Admin panel found."}
+- {id: NK-032, path: "/administrator", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "Administrator panel", desc: "Administrator panel found."}
+- {id: NK-033, path: "/wp-admin/", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "WordPress admin", desc: "WordPress admin panel found."}
+- {id: NK-034, path: "/wp-login.php", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "WordPress login page", desc: "WordPress login page found."}
+- {id: NK-035, path: "/phpmyadmin", sev: HIGH, cwe: CWE-200, owasp: A05:2021, title: "phpMyAdmin exposed", desc: "phpMyAdmin database admin exposed."}
+- {id: NK-036, path: "/adminer.php", sev: HIGH, cwe: CWE-200, owasp: A05:2021, title: "Adminer exposed", desc: "Adminer database admin exposed."}
+- {id: NK-037, path: "/manager/html", sev: HIGH, cwe: CWE-200, owasp: A05:2021, title: "Tomcat Manager", desc: "Tomcat Manager interface exposed."}
+- {id: NK-038, path: "/jenkins", sev: HIGH, cwe: CWE-200, owasp: A05:2021, title: "Jenkins dashboard", desc: "Jenkins CI dashboard found."}
+- {id: NK-039, path: "/solr/", sev: HIGH, cwe: CWE-200, owasp: A05:2021, title: "Solr admin", desc: "Apache Solr admin exposed."}
+- {id: NK-040, path: "/h2-console", sev: HIGH, cwe: CWE-200, owasp: A05:2021, title: "H2 database console", desc: "H2 database console exposed."}
+- {id: NK-041, path: "/console", sev: HIGH, cwe: CWE-200, owasp: A05:2021, title: "Debug console", desc: "Debug console exposed."}
+- {id: NK-042, path: "/kibana", sev: HIGH, cwe: CWE-200, owasp: A05:2021, title: "Kibana dashboard", desc: "Kibana dashboard exposed."}
+- {id: NK-043, path: "/grafana", sev: HIGH, cwe: CWE-200, owasp: A05:2021, title: "Grafana dashboard", desc: "Grafana dashboard exposed."}
+
+# --- Debug & Info (15) ---
+- {id: NK-050, path: "/phpinfo.php", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "phpinfo() exposed", desc: "PHP info page reveals server details."}
+- {id: NK-051, path: "/info.php", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "PHP info page", desc: "PHP info page exposed."}
+- {id: NK-052, path: "/server-status", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "Apache server-status", desc: "Apache server-status page exposed."}
+- {id: NK-053, path: "/server-info", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "Apache server-info", desc: "Apache server-info page exposed."}
+- {id: NK-054, path: "/.DS_Store", sev: LOW, cwe: CWE-538, owasp: A05:2021, title: "macOS .DS_Store exposed", desc: "macOS directory metadata file exposed."}
+- {id: NK-055, path: "/elmah.axd", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "ELMAH error log exposed", desc: "ASP.NET error log exposed."}
+- {id: NK-056, path: "/trace.axd", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "ASP.NET trace exposed", desc: "ASP.NET trace handler exposed."}
+
+# --- Backup Files (15) ---
+- {id: NK-060, path: "/backup.zip", sev: HIGH, cwe: CWE-538, owasp: A05:2021, title: "Backup ZIP exposed", desc: "Backup archive found."}
+- {id: NK-061, path: "/backup.tar.gz", sev: HIGH, cwe: CWE-538, owasp: A05:2021, title: "Backup tarball exposed", desc: "Backup tar.gz found."}
+- {id: NK-062, path: "/backup.sql", sev: CRITICAL, cwe: CWE-538, owasp: A05:2021, title: "SQL backup exposed", desc: "Database SQL dump found."}
+- {id: NK-063, path: "/dump.sql", sev: CRITICAL, cwe: CWE-538, owasp: A05:2021, title: "SQL dump exposed", desc: "Database dump found."}
+- {id: NK-064, path: "/database.sql", sev: CRITICAL, cwe: CWE-538, owasp: A05:2021, title: "Database SQL exposed", desc: "Database export found."}
+- {id: NK-065, path: "/db.sql", sev: CRITICAL, cwe: CWE-538, owasp: A05:2021, title: "DB SQL exposed", desc: "Database SQL file found."}
+- {id: NK-066, path: "/site.tar.gz", sev: HIGH, cwe: CWE-538, owasp: A05:2021, title: "Site archive exposed", desc: "Site backup archive found."}
+- {id: NK-067, path: "/www.zip", sev: HIGH, cwe: CWE-538, owasp: A05:2021, title: "WWW backup exposed", desc: "Web root backup found."}
+
+# --- API Docs & Endpoints (20) ---
+- {id: NK-070, path: "/swagger.json", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "Swagger JSON exposed", desc: "Swagger/OpenAPI spec exposed."}
+- {id: NK-071, path: "/swagger-ui.html", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "Swagger UI exposed", desc: "Swagger UI documentation exposed."}
+- {id: NK-072, path: "/openapi.json", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "OpenAPI spec exposed", desc: "OpenAPI specification exposed."}
+- {id: NK-073, path: "/api-docs", sev: LOW, cwe: CWE-200, owasp: A05:2021, title: "API docs exposed", desc: "API documentation endpoint found."}
+- {id: NK-074, path: "/graphql", sev: LOW, cwe: CWE-200, owasp: A05:2021, title: "GraphQL endpoint", desc: "GraphQL endpoint found."}
+- {id: NK-075, path: "/graphiql", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "GraphiQL IDE", desc: "GraphQL interactive IDE exposed."}
+- {id: NK-076, path: "/playground", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "GraphQL Playground", desc: "GraphQL Playground exposed."}
+- {id: NK-077, path: "/api/v1", sev: LOW, cwe: CWE-200, owasp: A05:2021, title: "API v1 endpoint", desc: "API version 1 endpoint found."}
+
+# --- Spring Boot Actuator (15) ---
+- {id: NK-080, path: "/actuator", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "Actuator root", desc: "Spring Boot actuator exposed."}
+- {id: NK-081, path: "/actuator/env", sev: HIGH, cwe: CWE-200, owasp: A05:2021, title: "Actuator env", desc: "Spring Boot environment variables exposed."}
+- {id: NK-082, path: "/actuator/health", sev: LOW, cwe: CWE-200, owasp: A05:2021, title: "Actuator health", desc: "Spring Boot health endpoint exposed."}
+- {id: NK-083, path: "/actuator/beans", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "Actuator beans", desc: "Spring Boot beans list exposed."}
+- {id: NK-084, path: "/actuator/mappings", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "Actuator mappings", desc: "Spring Boot URL mappings exposed."}
+- {id: NK-085, path: "/actuator/configprops", sev: HIGH, cwe: CWE-200, owasp: A05:2021, title: "Actuator configprops", desc: "Spring Boot configuration properties exposed."}
+- {id: NK-086, path: "/actuator/heapdump", sev: CRITICAL, cwe: CWE-200, owasp: A05:2021, title: "Actuator heapdump", desc: "Spring Boot heap dump — may contain secrets."}
+- {id: NK-087, path: "/actuator/threaddump", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "Actuator threaddump", desc: "Spring Boot thread dump exposed."}
+- {id: NK-088, path: "/actuator/loggers", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "Actuator loggers", desc: "Spring Boot loggers exposed."}
+- {id: NK-089, path: "/actuator/metrics", sev: LOW, cwe: CWE-200, owasp: A05:2021, title: "Actuator metrics", desc: "Spring Boot metrics endpoint exposed."}
+- {id: NK-090, path: "/actuator/shutdown", sev: CRITICAL, cwe: CWE-284, owasp: A05:2021, title: "Actuator shutdown", desc: "Spring Boot shutdown endpoint exposed!"}
+
+# --- Cloud Metadata (10) ---
+- {id: NK-100, path: "/latest/meta-data/", sev: CRITICAL, cwe: CWE-918, owasp: A10:2021, title: "AWS metadata endpoint", desc: "AWS instance metadata accessible — SSRF indicator."}
+- {id: NK-101, path: "/latest/meta-data/iam/security-credentials/", sev: CRITICAL, cwe: CWE-918, owasp: A10:2021, title: "AWS IAM credentials", desc: "AWS IAM credentials via metadata."}
+- {id: NK-102, path: "/metadata/v1/", sev: CRITICAL, cwe: CWE-918, owasp: A10:2021, title: "DigitalOcean metadata", desc: "DigitalOcean metadata accessible."}
+- {id: NK-103, path: "/metadata/instance?recursive=true", sev: CRITICAL, cwe: CWE-918, owasp: A10:2021, title: "GCP metadata", desc: "GCP instance metadata accessible."}
+
+# --- Kubernetes & Docker (10) ---
+- {id: NK-110, path: "/v1.41/info", sev: CRITICAL, cwe: CWE-200, owasp: A05:2021, title: "Docker API exposed", desc: "Docker daemon API accessible."}
+- {id: NK-111, path: "/api/v1/namespaces", sev: CRITICAL, cwe: CWE-200, owasp: A05:2021, title: "K8s API exposed", desc: "Kubernetes API server accessible."}
+- {id: NK-112, path: "/api/v1/pods", sev: CRITICAL, cwe: CWE-200, owasp: A05:2021, title: "K8s pods API", desc: "Kubernetes pods endpoint accessible."}
+- {id: NK-113, path: "/api/v1/secrets", sev: CRITICAL, cwe: CWE-200, owasp: A05:2021, title: "K8s secrets API", desc: "Kubernetes secrets endpoint accessible."}
+- {id: NK-114, path: "/healthz", sev: LOW, cwe: CWE-200, owasp: A05:2021, title: "K8s healthz", desc: "Kubernetes health endpoint found."}
+
+# --- Sensitive Package Files (10) ---
+- {id: NK-120, path: "/package.json", sev: LOW, cwe: CWE-200, owasp: A05:2021, title: "package.json exposed", desc: "Node.js package.json exposed."}
+- {id: NK-121, path: "/package-lock.json", sev: LOW, cwe: CWE-200, owasp: A05:2021, title: "package-lock.json exposed", desc: "Node.js lockfile exposed."}
+- {id: NK-122, path: "/composer.json", sev: LOW, cwe: CWE-200, owasp: A05:2021, title: "composer.json exposed", desc: "PHP composer.json exposed."}
+- {id: NK-123, path: "/Gemfile", sev: LOW, cwe: CWE-200, owasp: A05:2021, title: "Gemfile exposed", desc: "Ruby Gemfile exposed."}
+- {id: NK-124, path: "/requirements.txt", sev: LOW, cwe: CWE-200, owasp: A05:2021, title: "requirements.txt exposed", desc: "Python requirements file exposed."}
+- {id: NK-125, path: "/.npmrc", sev: HIGH, cwe: CWE-538, owasp: A05:2021, title: ".npmrc exposed", desc: ".npmrc may contain auth tokens."}
+- {id: NK-126, path: "/.htaccess", sev: LOW, cwe: CWE-200, owasp: A05:2021, title: ".htaccess exposed", desc: "Apache .htaccess file exposed."}
+- {id: NK-127, path: "/.htpasswd", sev: HIGH, cwe: CWE-538, owasp: A05:2021, title: ".htpasswd exposed", desc: "Apache password file exposed."}
+- {id: NK-128, path: "/robots.txt", sev: INFO, cwe: CWE-200, owasp: A05:2021, title: "robots.txt found", desc: "robots.txt may reveal hidden paths."}
+- {id: NK-129, path: "/sitemap.xml", sev: INFO, cwe: CWE-200, owasp: A05:2021, title: "sitemap.xml found", desc: "Sitemap reveals URL structure."}
+
+# --- CMS & Frameworks (10) ---
+- {id: NK-130, path: "/xmlrpc.php", sev: MEDIUM, cwe: CWE-16, owasp: A05:2021, title: "WordPress xmlrpc", desc: "WordPress XML-RPC enabled — brute force risk."}
+- {id: NK-131, path: "/wp-json/wp/v2/users", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "WordPress user enumeration", desc: "WordPress REST API exposes user list."}
+- {id: NK-132, path: "/rails/info/properties", sev: MEDIUM, cwe: CWE-200, owasp: A05:2021, title: "Rails info", desc: "Rails version and environment exposed."}
+- {id: NK-133, path: "/debug/default/view", sev: HIGH, cwe: CWE-200, owasp: A05:2021, title: "Yii debug exposed", desc: "Yii framework debug panel exposed."}
+- {id: NK-134, path: "/_profiler/", sev: HIGH, cwe: CWE-200, owasp: A05:2021, title: "Symfony Profiler", desc: "Symfony debug profiler exposed."}

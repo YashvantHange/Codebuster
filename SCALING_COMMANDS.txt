@@ -1,0 +1,194 @@
+================================================================================
+           CODEBUSTER — RULE SCALING COMMANDS
+           Clone external repos + run ingestion pipelines
+================================================================================
+
+These commands download open-source rule repositories and convert them
+into Codebuster YAML packs. Run them once; the output is fully offline.
+
+================================================================================
+1. SEMGREP RULES → 3000+ SAST rules
+================================================================================
+
+Step 1: Clone the Semgrep rules repo
+
+  git clone --depth 1 https://github.com/semgrep/semgrep-rules.git ~/semgrep-rules
+
+Step 2: Run the ingestion script
+
+  cd C:\Users\Yashvant\Desktop\Codebuster
+  python -m tools.ingest_semgrep --source ~/semgrep-rules --output rules/sast/
+
+Step 3: Verify
+
+  python -m codebuster rules list --custom-rules rules
+
+Expected output: ~2000-3000 additional SAST rules organized by language.
+
+================================================================================
+2. GITLEAKS PATTERNS → 150+ secret patterns
+================================================================================
+
+Step 1: Clone Gitleaks
+
+  git clone --depth 1 https://github.com/gitleaks/gitleaks.git ~/gitleaks
+
+Step 2: Run the ingestion script
+
+  cd C:\Users\Yashvant\Desktop\Codebuster
+  python -m tools.ingest_gitleaks --source ~/gitleaks --output rules/secrets/gitleaks_providers.yaml
+
+Step 3: Verify
+
+  python -m codebuster rules list --custom-rules rules
+
+Expected: ~150 additional secret detection patterns.
+
+NOTE: Requires either Python 3.11+ (built-in tomllib) or:
+  pip install tomli
+
+================================================================================
+3. NIKTO DATABASE → 6700+ DAST path checks
+================================================================================
+
+Step 1: Clone Nikto
+
+  git clone --depth 1 https://github.com/sullo/nikto.git ~/nikto
+
+Step 2: Run the ingestion script
+
+  cd C:\Users\Yashvant\Desktop\Codebuster
+  python -m tools.ingest_nikto --source ~/nikto --output rules/dast/nikto_full.yaml
+
+Step 3: Verify
+
+  python -m codebuster rules list --custom-rules rules
+
+Expected: ~6700 additional DAST path checks.
+
+================================================================================
+4. NUCLEI TEMPLATES → 9000+ vulnerability templates
+================================================================================
+
+Step 1: Clone Nuclei templates
+
+  git clone --depth 1 https://github.com/projectdiscovery/nuclei-templates.git ~/nuclei-templates
+
+Step 2: Run the ingestion script
+
+  cd C:\Users\Yashvant\Desktop\Codebuster
+  python -m tools.ingest_nuclei --source ~/nuclei-templates --output rules/nuclei/
+
+Step 3: Verify
+
+  python -m codebuster rules list --custom-rules rules
+
+Expected: ~9000 templates organized by category (CVEs, misconfigs, panels, etc.)
+
+You can also use official Nuclei templates directly:
+
+  python -m codebuster http://target -sN --nuclei-templates ~/nuclei-templates/
+
+================================================================================
+5. OSV VULNERABILITY DATABASE → 200,000+ CVEs for SCA
+================================================================================
+
+Step 1: Download OSV data (requires internet)
+
+  cd C:\Users\Yashvant\Desktop\Codebuster
+  python -m codebuster rules update-sca --no-banner
+
+  This downloads bulk ZIP files from osv-vulnerabilities.storage.googleapis.com
+  for ecosystems: PyPI, npm, Maven, Go, RubyGems, crates.io, Packagist.
+  Data is saved to ~/.codebuster/data/osv/
+
+Step 2: Build the SQLite database
+
+  python -m tools.build_sca_db --source ~/.codebuster/data/osv --output ~/.codebuster/data/sca.db
+
+Step 3: Verify
+
+  python -c "import sqlite3; c=sqlite3.connect('~/.codebuster/data/sca.db'); print(c.execute('SELECT COUNT(*) FROM vulnerabilities').fetchone())"
+
+Expected: 200,000+ vulnerability entries.
+
+================================================================================
+6. VALIDATE ALL RULES
+================================================================================
+
+After running any ingestion pipeline, validate the output:
+
+  cd C:\Users\Yashvant\Desktop\Codebuster
+  python -m tools.validate_rules --dir rules
+
+This checks for:
+  - Duplicate rule IDs
+  - Invalid regex patterns
+  - Missing required fields
+  - Invalid severity values
+
+================================================================================
+7. FULL PIPELINE — ALL AT ONCE
+================================================================================
+
+Run everything in sequence:
+
+  # Clone all repos
+  git clone --depth 1 https://github.com/semgrep/semgrep-rules.git ~/semgrep-rules
+  git clone --depth 1 https://github.com/gitleaks/gitleaks.git ~/gitleaks
+  git clone --depth 1 https://github.com/sullo/nikto.git ~/nikto
+  git clone --depth 1 https://github.com/projectdiscovery/nuclei-templates.git ~/nuclei-templates
+
+  # Run all ingestion scripts
+  cd C:\Users\Yashvant\Desktop\Codebuster
+  python -m tools.ingest_semgrep --source ~/semgrep-rules --output rules/sast/
+  python -m tools.ingest_gitleaks --source ~/gitleaks --output rules/secrets/gitleaks_providers.yaml
+  python -m tools.ingest_nikto --source ~/nikto --output rules/dast/nikto_full.yaml
+  python -m tools.ingest_nuclei --source ~/nuclei-templates --output rules/nuclei/
+
+  # Download and build SCA database
+  python -m codebuster rules update-sca --no-banner
+  python -m tools.build_sca_db
+
+  # Validate everything
+  python -m tools.validate_rules --dir rules
+
+  # Check total counts
+  python -m codebuster rules list --custom-rules rules
+
+Expected total after full pipeline:
+  SAST:    3000+ rules (277 built-in + 2700+ from Semgrep)
+  Secrets: 400+ patterns (247 built-in + 150+ from Gitleaks)
+  SCA:     200,000+ CVEs (from OSV database)
+  DAST:    6800+ checks (176 built-in + 6700+ from Nikto)
+  Nuclei:  9000+ templates (25 built-in + 9000+ from Nuclei)
+
+================================================================================
+8. KEEPING RULES UPDATED
+================================================================================
+
+To update rules periodically:
+
+  # Pull latest from repos
+  cd ~/semgrep-rules && git pull
+  cd ~/gitleaks && git pull
+  cd ~/nikto && git pull
+  cd ~/nuclei-templates && git pull
+
+  # Re-run ingestion
+  cd C:\Users\Yashvant\Desktop\Codebuster
+  python -m tools.ingest_semgrep --source ~/semgrep-rules --output rules/sast/
+  python -m tools.ingest_gitleaks --source ~/gitleaks --output rules/secrets/gitleaks_providers.yaml
+  python -m tools.ingest_nikto --source ~/nikto --output rules/dast/nikto_full.yaml
+  python -m tools.ingest_nuclei --source ~/nuclei-templates --output rules/nuclei/
+
+  # Update SCA database
+  python -m codebuster rules update-sca --no-banner
+  python -m tools.build_sca_db
+
+  # Validate
+  python -m tools.validate_rules --dir rules
+
+================================================================================
+                         END OF SCALING COMMANDS
+================================================================================

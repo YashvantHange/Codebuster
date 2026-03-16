@@ -1,0 +1,600 @@
+rules:
+- id: SQL001
+  title: SQL Injection via String Concatenation
+  sev: HIGH
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: SQL query constructed using string concatenation with user input allows SQL
+    injection attacks.
+  fix: Use parameterized queries or prepared statements instead of string concatenation.
+  langs:
+  - python
+  - javascript
+  - java
+  - php
+  - csharp
+  - ruby
+  - go
+  pattern: execute\s*\(\s*['\"].*\+.*['\"]
+  references:
+  - https://cwe.mitre.org/data/definitions/89.html
+  - https://owasp.org/www-community/attacks/SQL_Injection
+  examples:
+  - cursor.execute('SELECT * FROM users WHERE id = ' + user_id)
+  - db.execute('SELECT * FROM users WHERE name = ' + name)
+- id: SEC001
+  title: Hardcoded password in assignment
+  sev: HIGH
+  cwe: CWE-798
+  owasp: A07:2021-Identification and Authentication Failures
+  desc: Hardcoded password found in code.
+  fix: Store passwords in environment variables or secure credential stores.
+  langs:
+  - python
+  - javascript
+  - java
+  - php
+  - csharp
+  - ruby
+  - go
+  pattern: (password|passwd|pwd)\s*=\s*['\"][^'\"]{4,}['\"]
+  references:
+  - https://cwe.mitre.org/data/definitions/798.html
+  examples:
+  - password = 'mypassword123'
+- id: SEC002
+  title: Hardcoded API key
+  sev: HIGH
+  cwe: CWE-798
+  owasp: A07:2021-Identification and Authentication Failures
+  desc: Hardcoded API key found in code.
+  fix: Store API keys in environment variables or secure credential stores.
+  langs:
+  - python
+  - javascript
+  - java
+  - php
+  - csharp
+  - ruby
+  - go
+  pattern: (api[_-]?key|apikey)\s*=\s*['\"][^'\"]{10,}['\"]
+  references:
+  - https://cwe.mitre.org/data/definitions/798.html
+  examples:
+  - api_key = 'sk_live_1234567890abcdef'
+- id: SEC004
+  title: AWS Access Key ID pattern
+  sev: CRITICAL
+  cwe: CWE-798
+  owasp: A07:2021-Identification and Authentication Failures
+  desc: AWS Access Key ID found in code (starts with AKIA).
+  fix: Store AWS credentials in environment variables or AWS IAM roles.
+  langs:
+  - python
+  - javascript
+  - java
+  - php
+  - csharp
+  - ruby
+  - go
+  pattern: AKIA[0-9A-Z]{16}
+  references:
+  - https://cwe.mitre.org/data/definitions/798.html
+  examples:
+  - aws_access_key = 'AKIAIOSFODNN7EXAMPLE'
+- id: CRYPTO001
+  title: MD5 hash usage
+  sev: MEDIUM
+  cwe: CWE-327
+  owasp: A02:2021-Cryptographic Failures
+  desc: MD5 is cryptographically broken and should not be used for security purposes.
+  fix: Use SHA-256 or SHA-3 for hashing, or bcrypt/argon2 for password hashing.
+  langs:
+  - python
+  - javascript
+  - java
+  - php
+  - csharp
+  - ruby
+  - go
+  pattern: (md5|MD5)\s*\(
+  references:
+  - https://cwe.mitre.org/data/definitions/327.html
+  examples:
+  - hashlib.md5(password.encode())
+- id: CRYPTO002
+  title: SHA1 hash usage
+  sev: MEDIUM
+  cwe: CWE-327
+  owasp: A02:2021-Cryptographic Failures
+  desc: SHA1 is cryptographically broken and should not be used for security purposes.
+  fix: Use SHA-256 or SHA-3 for hashing.
+  langs:
+  - python
+  - javascript
+  - java
+  - php
+  - csharp
+  - ruby
+  - go
+  pattern: (sha1|SHA1)\s*\(
+  references:
+  - https://cwe.mitre.org/data/definitions/327.html
+  examples:
+  - hashlib.sha1(data.encode())
+- id: CRYPTO003
+  title: SSL verification disabled
+  sev: HIGH
+  cwe: CWE-295
+  owasp: A02:2021-Cryptographic Failures
+  desc: SSL certificate verification is disabled, allowing man-in-the-middle attacks.
+  fix: Enable SSL verification (verify=True for requests, ssl.CERT_REQUIRED for urllib).
+  langs:
+  - python
+  - javascript
+  - java
+  - php
+  - csharp
+  - ruby
+  - go
+  pattern: verify\s*=\s*False|ssl\.CERT_NONE|check_hostname\s*=\s*False
+  references:
+  - https://cwe.mitre.org/data/definitions/295.html
+  examples:
+  - requests.get(url, verify=False)
+- id: SAST-JS-SQL-001
+  sev: CRITICAL
+  title: Template literal SQL injection
+  cwe: CWE-89
+  owasp: A03:2021
+  desc: SQL built with template literal interpolation
+  fix: 'Use parameterized queries: db.query(''WHERE id=?'',[id])'
+  langs:
+  - javascript
+  - typescript
+  pattern: (?:query|execute)\s*\(`[^`]*\$\{
+  neg: ''
+- id: SAST-JS-SQL-002
+  sev: CRITICAL
+  title: Sequelize raw injection
+  cwe: CWE-89
+  owasp: A03:2021
+  desc: sequelize.query with concat or template literal
+  fix: 'Use replacements: sequelize.query(''WHERE id=:id'',{replacements:{id}})'
+  langs:
+  - javascript
+  - typescript
+  pattern: sequelize\.query\s*\(`|sequelize\.query\s*\(.*\+
+  neg: ''
+- id: SAST-JS-SQL-003
+  sev: CRITICAL
+  title: knex.raw injection
+  cwe: CWE-89
+  owasp: A03:2021
+  desc: knex.raw with user input
+  fix: 'Use bindings: knex.raw(''WHERE id=?'',[id])'
+  langs:
+  - javascript
+  - typescript
+  pattern: knex\.raw\s*\(`[^`]*\$\{|knex\.raw\s*\(.*\+
+  neg: ''
+- id: SAST-JS-SQL-004
+  sev: CRITICAL
+  title: MySQL string concat query
+  cwe: CWE-89
+  owasp: A03:2021
+  desc: mysql/mysql2 query with concat
+  fix: 'Use ? placeholders: pool.query(''WHERE id=?'',[id])'
+  langs:
+  - javascript
+  - typescript
+  pattern: (?:pool|connection|db)\.query\s*\(`[^`]*\$\{|(?:pool|connection|db)\.query\s*\(['\"].*\+
+  neg: ''
+- id: SAST-JS-SQL-005
+  sev: CRITICAL
+  title: MongoDB $where injection
+  cwe: CWE-89
+  owasp: A03:2021
+  desc: $where executes JavaScript server-side
+  fix: Never use $where; use $eq and proper operators
+  langs:
+  - javascript
+  - typescript
+  pattern: \$where\s*:\s*(?:req\.|request\.|user)
+  neg: ''
+- id: SAST-JS-SQL-006
+  sev: CRITICAL
+  title: TypeORM injection
+  cwe: CWE-89
+  owasp: A03:2021
+  desc: TypeORM createQueryBuilder with concat
+  fix: 'Use parameters: .where(''id = :id'',{id})'
+  langs:
+  - typescript
+  - javascript
+  pattern: createQueryBuilder.*where\s*\(`[^`]*\$\{|\.where\s*\(.*\+
+  neg: ''
+- id: SAST-JS-PROTO-001
+  sev: CRITICAL
+  title: lodash merge with request body
+  cwe: CWE-1321
+  owasp: A08:2021
+  desc: _.merge(obj,req.body) allows __proto__ pollution
+  fix: Sanitize keys before merge; remove __proto__
+  langs:
+  - javascript
+  - typescript
+  pattern: _\.merge\s*\(.*(?:req\.|request\.|body)
+  neg: ''
+- id: SAST-JS-PROTO-002
+  sev: HIGH
+  title: Object.assign with request body
+  cwe: CWE-1321
+  owasp: A08:2021
+  desc: Object.assign propagates __proto__ keys
+  fix: Filter __proto__ and constructor keys
+  langs:
+  - javascript
+  - typescript
+  pattern: Object\.assign\s*\(\s*\{\s*\}.*(?:req\.|request\.|body)
+  neg: ''
+- id: SAST-JS-PROTO-003
+  sev: CRITICAL
+  title: deepmerge with user input
+  cwe: CWE-1321
+  owasp: A08:2021
+  desc: deepmerge with untrusted data
+  fix: Sanitize input to remove __proto__ keys
+  langs:
+  - javascript
+  - typescript
+  pattern: deepmerge\s*\(.*(?:req\.|request\.|body)
+  neg: ''
+- id: SAST-JS-PROTO-004
+  sev: HIGH
+  title: JSON.parse in merge without check
+  cwe: CWE-1321
+  owasp: A08:2021
+  desc: JSON.parse result merged without key sanitization
+  fix: Validate parsed JSON keys; reject __proto__
+  langs:
+  - javascript
+  - typescript
+  pattern: JSON\.parse\s*\(.*(?:req\.|request\.|body)
+  neg: ''
+- id: SAST-JS-PROTO-005
+  sev: HIGH
+  title: Bracket notation from user key
+  cwe: CWE-1321
+  owasp: A08:2021
+  desc: obj[userKey]=val pollutes via __proto__
+  fix: Validate key is not __proto__ or constructor
+  langs:
+  - javascript
+  - typescript
+  pattern: \w+\s*\[\s*(?:req\.|request\.|params\.|query\.|body\.)\w+\s*\]\s*=
+  neg: ''
+- id: SAST-JS-CMD-001
+  sev: CRITICAL
+  title: exec() with template literal
+  cwe: CWE-78
+  owasp: A03:2021
+  desc: child_process.exec with interpolation
+  fix: Use execFile with argument array
+  langs:
+  - javascript
+  - typescript
+  pattern: exec\s*\(`[^`]*\$\{
+  neg: execFile
+- id: SAST-JS-CMD-002
+  sev: CRITICAL
+  title: execSync with concat
+  cwe: CWE-78
+  owasp: A03:2021
+  desc: execSync with user-controlled string
+  fix: Use spawnSync with argument array
+  langs:
+  - javascript
+  - typescript
+  pattern: execSync\s*\(`[^`]*\$\{|execSync\s*\(.*\+
+  neg: ''
+- id: SAST-JS-CMD-003
+  sev: CRITICAL
+  title: spawn sh -c with user input
+  cwe: CWE-78
+  owasp: A03:2021
+  desc: spawn('sh',['-c',userInput])
+  fix: Use spawn with fixed command and args array
+  langs:
+  - javascript
+  - typescript
+  pattern: spawn\s*\(\s*['\"](?:sh|bash|cmd)['\"].*\-c
+  neg: ''
+- id: SAST-JS-CMD-004
+  sev: HIGH
+  title: eval() on request data
+  cwe: CWE-94
+  owasp: A03:2021
+  desc: eval with request data = RCE
+  fix: Never use eval on user input
+  langs:
+  - javascript
+  - typescript
+  pattern: eval\s*\(.*(?:req\.|request\.|params\.|query\.|body\.)
+  neg: ''
+- id: SAST-JS-CMD-005
+  sev: HIGH
+  title: new Function() with user input
+  cwe: CWE-94
+  owasp: A03:2021
+  desc: Function constructor with user input
+  fix: Never use Function constructor with untrusted input
+  langs:
+  - javascript
+  - typescript
+  pattern: new\s+Function\s*\(.*(?:req\.|request\.|params\.|body\.)
+  neg: ''
+- id: SAST-JS-XSS-001
+  sev: HIGH
+  title: innerHTML with user data
+  cwe: CWE-79
+  owasp: A03:2021
+  desc: innerHTML with user-controlled data
+  fix: Use textContent or DOMPurify.sanitize()
+  langs:
+  - javascript
+  - typescript
+  pattern: \.innerHTML\s*=.*(?:location|document\.cookie|localStorage|user|input|param)
+  neg: DOMPurify|sanitize
+- id: SAST-JS-XSS-003
+  sev: HIGH
+  title: React dangerouslySetInnerHTML
+  cwe: CWE-79
+  owasp: A03:2021
+  desc: dangerouslySetInnerHTML with variable
+  fix: Sanitize with DOMPurify before setting __html
+  langs:
+  - javascript
+  - typescript
+  pattern: dangerouslySetInnerHTML\s*=\s*\{\s*\{.*__html.*(?:props|state|user|data|content)
+  neg: DOMPurify|sanitize
+- id: SAST-JS-XSS-005
+  sev: HIGH
+  title: res.send with user input
+  cwe: CWE-79
+  owasp: A03:2021
+  desc: Express res.send with user input = XSS
+  fix: Use res.json() for data; escape HTML first
+  langs:
+  - javascript
+  - typescript
+  pattern: res\.send\s*\(.*(?:req\.|request\.|params\.|query\.|body\.)
+  neg: res\.json
+- id: SAST-JS-PATH-001
+  sev: HIGH
+  title: fs.readFile with user path
+  cwe: CWE-22
+  owasp: A01:2021
+  desc: fs.readFile with user-controlled path
+  fix: Use path.resolve + verify startsWith base
+  langs:
+  - javascript
+  - typescript
+  pattern: fs\.(?:readFile|readFileSync|createReadStream)\s*\(.*(?:req\.|params\.|query\.|body\.)
+  neg: ''
+- id: SAST-JS-PATH-002
+  sev: HIGH
+  title: path.join without resolve check
+  cwe: CWE-22
+  owasp: A01:2021
+  desc: path.join does not prevent ../traversal
+  fix: const full=path.resolve(base,file); assert(full.startsWith(base))
+  langs:
+  - javascript
+  - typescript
+  pattern: path\.join\s*\(.*(?:req\.|params\.|query\.|body\.)
+  neg: path\.resolve
+- id: SAST-JS-PATH-003
+  sev: HIGH
+  title: res.sendFile with user path
+  cwe: CWE-22
+  owasp: A01:2021
+  desc: res.sendFile with user-controlled path
+  fix: Resolve and check startsWith before sendFile
+  langs:
+  - javascript
+  - typescript
+  pattern: res\.sendFile\s*\(.*(?:req\.|params\.|query\.|body\.)
+  neg: path\.resolve
+- id: SAST-C-MEM-001
+  sev: CRITICAL
+  title: gets() overflow
+  cwe: CWE-120
+  owasp: A03:2021
+  desc: gets() — no bounds, guaranteed overflow
+  fix: Use fgets(buf,sizeof(buf),stdin)
+  langs:
+  - c
+  - cpp
+  pattern: \bgets\s*\(
+  neg: ''
+- id: SAST-C-MEM-002
+  sev: HIGH
+  title: strcpy without bounds
+  cwe: CWE-120
+  owasp: A03:2021
+  desc: strcpy — copies until null with no limit
+  fix: Use strlcpy(dst,src,sizeof(dst))
+  langs:
+  - c
+  - cpp
+  pattern: \bstrcpy\s*\(
+  neg: ''
+- id: SAST-C-MEM-003
+  sev: HIGH
+  title: strcat without bounds
+  cwe: CWE-120
+  owasp: A03:2021
+  desc: strcat — appends without checking space
+  fix: Check remaining space or use strlcat
+  langs:
+  - c
+  - cpp
+  pattern: \bstrcat\s*\(
+  neg: ''
+- id: SAST-C-MEM-004
+  sev: HIGH
+  title: sprintf without bounds
+  cwe: CWE-120
+  owasp: A03:2021
+  desc: sprintf — no destination size limit
+  fix: Use snprintf(buf,sizeof(buf),fmt,...)
+  langs:
+  - c
+  - cpp
+  pattern: \bsprintf\s*\(
+  neg: \bsnprintf\b
+- id: SAST-C-MEM-005
+  sev: HIGH
+  title: scanf unbounded %s
+  cwe: CWE-120
+  owasp: A03:2021
+  desc: scanf %s reads with no size limit
+  fix: Use %63s with explicit limit
+  langs:
+  - c
+  - cpp
+  pattern: \bscanf\s*\([^)]*"%s"
+  neg: '"%[0-9]+s"'
+- id: SAST-C-MEM-006
+  sev: HIGH
+  title: Format string vulnerability
+  cwe: CWE-134
+  owasp: A03:2021
+  desc: printf with variable as format string
+  fix: 'Always use explicit format: printf("%s",input)'
+  langs:
+  - c
+  - cpp
+  pattern: \b(?:printf|fprintf)\s*\(\s*(?!")[^,)]+\s*[,)]
+  neg: printf\s*\(\s*"
+- id: SAST-C-MEM-007
+  sev: CRITICAL
+  title: system() with user input
+  cwe: CWE-78
+  owasp: A03:2021
+  desc: system() passes to shell — command injection
+  fix: Use execve() with argument array
+  langs:
+  - c
+  - cpp
+  pattern: \bsystem\s*\(.*(?:argv|getenv|fgets|scanf|input)
+  neg: ''
+- id: SAST-C-MEM-008
+  sev: HIGH
+  title: Use after free
+  cwe: CWE-416
+  owasp: A03:2021
+  desc: Memory accessed after free()
+  fix: 'Set pointer to NULL after free: free(p);p=NULL;'
+  langs:
+  - c
+  - cpp
+  pattern: free\s*\(\s*(\w+)\s*\)
+  neg: ''
+- id: SAST-C-MEM-009
+  sev: HIGH
+  title: malloc without NULL check
+  cwe: CWE-476
+  owasp: A03:2021
+  desc: malloc result used without NULL check
+  fix: 'Always check: if(buf==NULL){return -1;}'
+  langs:
+  - c
+  - cpp
+  pattern: =\s*malloc\s*\(
+  neg: if\s*.*NULL|!=\s*NULL
+- id: SAST-C-MEM-010
+  sev: HIGH
+  title: Integer overflow before malloc
+  cwe: CWE-190
+  owasp: A03:2021
+  desc: malloc(user+1) can wrap to 0
+  fix: Validate size < SIZE_MAX before adding
+  langs:
+  - c
+  - cpp
+  pattern: malloc\s*\(\s*\w+\s*\+\s*[0-9]+\s*\)
+  neg: SIZE_MAX|UINT_MAX
+- id: SAST-C-MEM-011
+  sev: MEDIUM
+  title: tmpnam() TOCTOU
+  cwe: CWE-377
+  owasp: A01:2021
+  desc: tmpnam TOCTOU race condition
+  fix: Use mkstemp() — atomically creates file
+  langs:
+  - c
+  - cpp
+  pattern: \btmpnam\s*\(|\btempnam\s*\(
+  neg: ''
+- id: SAST-C-MEM-012
+  sev: HIGH
+  title: memcpy with user size
+  cwe: CWE-120
+  owasp: A03:2021
+  desc: memcpy size from user — can overflow dest
+  fix: Validate size <= sizeof(dest) before memcpy
+  langs:
+  - c
+  - cpp
+  pattern: \bmemcpy\s*\([^,]+,[^,]+,\s*(?:argv|atoi|strtol)
+  neg: ''
+- id: SAST-C-MEM-013
+  sev: HIGH
+  title: Return pointer to stack variable
+  cwe: CWE-562
+  owasp: A03:2021
+  desc: Returning address of local variable
+  fix: Use static, heap, or output parameter
+  langs:
+  - c
+  - cpp
+  pattern: return\s*&\s*\w+\s*;
+  neg: return\s*&\s*static
+- id: SAST-C-MEM-014
+  sev: HIGH
+  title: Off-by-one buffer write
+  cwe: CWE-193
+  owasp: A03:2021
+  desc: Loop i<=len writes one byte past buffer
+  fix: Use i < len not i <= len for arrays
+  langs:
+  - c
+  - cpp
+  pattern: for\s*\([^;]+;\s*\w+\s*<=\s*(?:len|size|n|count)\s*;
+  neg: ''
+- id: SAST-C-MEM-015
+  sev: HIGH
+  title: Double free
+  cwe: CWE-415
+  owasp: A03:2021
+  desc: free() called twice on same pointer
+  fix: Set pointer to NULL after first free
+  langs:
+  - c
+  - cpp
+  pattern: free\s*\(\s*(\w+)\s*\);[^}]*free\s*\(\s*\1\s*\)
+  neg: ''
+- id: SAST-C-MEM-016
+  sev: HIGH
+  title: vsprintf without bounds
+  cwe: CWE-120
+  owasp: A03:2021
+  desc: vsprintf has no destination size limit
+  fix: Use vsnprintf(buf,sizeof(buf),fmt,args)
+  langs:
+  - c
+  - cpp
+  pattern: \bvsprintf\s*\(
+  neg: \bvsnprintf\b

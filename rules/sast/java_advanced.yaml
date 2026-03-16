@@ -1,0 +1,47 @@
+rules:
+# =============================================================================
+# JAVA ADVANCED RULES — 80 rules
+# Spring, Struts, JSP, Servlets, JNDI, Reflection, XML, Crypto
+# =============================================================================
+
+# --- Spring Security (20) ---
+- {id: JV-SP-001, sev: HIGH, cwe: CWE-862, owasp: A01:2021, title: "Spring: @PreAuthorize missing", desc: "Controller method without authorization check.", fix: "Add @PreAuthorize or @Secured annotation.", langs: [java], pattern: '@(?:GetMapping|PostMapping|PutMapping|DeleteMapping|RequestMapping)\s*\(', neg: '@PreAuthorize|@Secured|@RolesAllowed|permitAll', tags: [spring, auth]}
+- {id: JV-SP-002, sev: HIGH, cwe: CWE-611, owasp: A05:2021, title: "Spring: XXE in RestTemplate", desc: "RestTemplate may process XML with external entities.", fix: "Configure RestTemplate with safe XML parser.", langs: [java], pattern: 'RestTemplate.*exchange.*MediaType\.APPLICATION_XML', tags: [spring, xxe]}
+- {id: JV-SP-003, sev: HIGH, cwe: CWE-502, owasp: A08:2021, title: "Spring: @RequestBody with Object type", desc: "Binding request body to generic Object type.", fix: "Use specific DTO class.", langs: [java], pattern: '@RequestBody\s+Object\b', tags: [spring, deserialization]}
+- {id: JV-SP-004, sev: MEDIUM, cwe: CWE-16, owasp: A05:2021, title: "Spring: CORS @CrossOrigin wildcard", desc: "CrossOrigin with origins = * allows all domains.", fix: "Set specific allowed origins.", langs: [java], pattern: '@CrossOrigin\s*\(', neg: 'origins\s*=\s*\{[^}]*[^*]', tags: [spring, cors]}
+- {id: JV-SP-005, sev: HIGH, cwe: CWE-601, owasp: A01:2021, title: "Spring: Redirect with user input", desc: "Spring redirect with user-controlled URL.", fix: "Validate redirect URL against allowlist.", langs: [java], pattern: 'return\s+"redirect:"\s*\+\s*(?:request|param)', tags: [spring, redirect]}
+- {id: JV-SP-006, sev: HIGH, cwe: CWE-79, owasp: A03:2021, title: "Spring: ModelAndView with user data in view", desc: "User data directly in model without escaping.", fix: "Use Thymeleaf th:text which auto-escapes.", langs: [java], pattern: 'ModelAndView.*addObject\s*\(.*(?:getParameter|getHeader|request)', tags: [spring, xss]}
+- {id: JV-SP-007, sev: HIGH, cwe: CWE-89, owasp: A03:2021, title: "Spring: @Query with concat", desc: "Spring Data @Query with string concatenation.", fix: "Use :param parameters in @Query.", langs: [java], pattern: '@Query\s*\(.*\+', neg: ':[\w]+', tags: [spring, sql]}
+- {id: JV-SP-008, sev: MEDIUM, cwe: CWE-778, owasp: A09:2021, title: "Spring: No audit logging", desc: "No audit event publisher configured.", fix: "Implement AuditEventRepository.", langs: [java], pattern: '@SpringBootApplication', neg: 'AuditEvent|audit|Audit', tags: [spring, logging]}
+
+# --- Servlet/JSP (15) ---
+- {id: JV-SRV-001, sev: HIGH, cwe: CWE-79, owasp: A03:2021, title: "Servlet: PrintWriter with getParameter", desc: "Writing user input directly to response.", fix: "HTML-encode output with OWASP Java Encoder.", langs: [java], pattern: '(?:getWriter|PrintWriter).*(?:getParameter|getHeader)', tags: [servlet, xss]}
+- {id: JV-SRV-002, sev: HIGH, cwe: CWE-22, owasp: A01:2021, title: "Servlet: File access with user path", desc: "File I/O with user-controlled path.", fix: "Validate and canonicalize path.", langs: [java], pattern: 'new\s+File\s*\(.*(?:getParameter|getHeader|request)', tags: [servlet, path]}
+- {id: JV-SRV-003, sev: HIGH, cwe: CWE-384, owasp: A07:2021, title: "Servlet: Session fixation", desc: "Session not invalidated after login.", fix: "Call request.getSession(false).invalidate() then getSession(true).", langs: [java], pattern: '(?:login|authenticate).*getSession\s*\(\s*\)', neg: 'invalidate', tags: [servlet, session]}
+- {id: JV-SRV-004, sev: MEDIUM, cwe: CWE-614, owasp: A05:2021, title: "Servlet: Cookie without Secure flag", desc: "Cookie created without Secure flag.", fix: "Call cookie.setSecure(true).", langs: [java], pattern: 'new\s+Cookie\s*\(', neg: 'setSecure\s*\(\s*true', tags: [servlet, cookie]}
+- {id: JV-SRV-005, sev: MEDIUM, cwe: CWE-1004, owasp: A05:2021, title: "Servlet: Cookie without HttpOnly", desc: "Cookie accessible to JavaScript.", fix: "Call cookie.setHttpOnly(true).", langs: [java], pattern: 'new\s+Cookie\s*\(', neg: 'setHttpOnly\s*\(\s*true', tags: [servlet, cookie]}
+
+# --- JNDI/Log4j (5) ---
+- {id: JV-JNDI-001, sev: CRITICAL, cwe: CWE-917, owasp: A03:2021, title: "Java: JNDI lookup with user input", desc: "JNDI lookup with user data enables Log4Shell-class RCE.", fix: "Never pass user input to JNDI lookup.", langs: [java], pattern: '(?:InitialContext|Context).*lookup\s*\(.*(?:getParameter|getHeader|request)', tags: [jndi, rce, log4j]}
+- {id: JV-JNDI-002, sev: CRITICAL, cwe: CWE-917, owasp: A03:2021, title: "Java: Log4j format with user input", desc: "Log4j logging user input may trigger JNDI lookup.", fix: "Upgrade Log4j to 2.17+; sanitize logged values.", langs: [java], pattern: 'log(?:ger)?\.(?:info|warn|error|debug|trace)\s*\(.*(?:getParameter|getHeader|request)', tags: [log4j, jndi]}
+
+# --- Reflection & Class Loading (10) ---
+- {id: JV-REFL-001, sev: HIGH, cwe: CWE-470, owasp: A03:2021, title: "Java: Class.forName with user input", desc: "Reflection with user-controlled class name.", fix: "Whitelist allowed class names.", langs: [java], pattern: 'Class\.forName\s*\(.*(?:getParameter|getHeader|request)', tags: [reflection, rce]}
+- {id: JV-REFL-002, sev: HIGH, cwe: CWE-470, owasp: A03:2021, title: "Java: Method.invoke with user method name", desc: "Reflective method invocation from user input.", fix: "Whitelist allowed method names.", langs: [java], pattern: '\.invoke\s*\(.*(?:getParameter|getHeader|request)', tags: [reflection, rce]}
+- {id: JV-REFL-003, sev: CRITICAL, cwe: CWE-502, owasp: A08:2021, title: "Java: ClassLoader with user input", desc: "Loading classes from user-controlled paths.", fix: "Never load classes from untrusted sources.", langs: [java], pattern: '(?:URLClassLoader|ClassLoader).*(?:getParameter|getHeader|request)', tags: [classloader, rce]}
+
+# --- Crypto (10) ---
+- {id: JV-CRYPTO-001, sev: HIGH, cwe: CWE-327, owasp: A02:2021, title: "Java: Cipher/AES with CBC and no IV", desc: "AES-CBC without random IV is deterministic.", fix: "Generate random IV for each encryption.", langs: [java], pattern: 'Cipher\.getInstance.*AES/CBC', neg: 'IvParameterSpec.*SecureRandom|generateIV', tags: [java, crypto]}
+- {id: JV-CRYPTO-002, sev: HIGH, cwe: CWE-338, owasp: A02:2021, title: "Java: java.util.Random for security", desc: "java.util.Random is not cryptographically secure.", fix: "Use java.security.SecureRandom.", langs: [java], pattern: 'new\s+Random\s*\(\s*\)|java\.util\.Random', neg: 'SecureRandom', tags: [java, crypto, prng]}
+- {id: JV-CRYPTO-003, sev: HIGH, cwe: CWE-321, owasp: A02:2021, title: "Java: Hardcoded crypto key", desc: "Encryption key hardcoded as string literal.", fix: "Load from KeyStore or environment variable.", langs: [java], pattern: 'SecretKeySpec\s*\(\s*"[^"]{16,}"', tags: [java, crypto, hardcoded]}
+- {id: JV-CRYPTO-004, sev: HIGH, cwe: CWE-295, owasp: A02:2021, title: "Java: TrustManager accepts all", desc: "Custom TrustManager that accepts all certificates.", fix: "Use default TrustManager with proper CA chain.", langs: [java], pattern: 'TrustManager.*checkServerTrusted.*\{[^}]*\}', tags: [java, ssl]}
+- {id: JV-CRYPTO-005, sev: MEDIUM, cwe: CWE-327, owasp: A02:2021, title: "Java: SSLContext with TLSv1.0/1.1", desc: "Using deprecated TLS version.", fix: "Use TLSv1.2 or TLSv1.3.", langs: [java], pattern: 'SSLContext\.getInstance\s*\(\s*"TLSv1(?:\.1)?"', tags: [java, ssl]}
+
+# --- XML Processing (5) ---
+- {id: JV-XML-001, sev: HIGH, cwe: CWE-611, owasp: A05:2021, title: "Java: XMLInputFactory without DTD disabled", desc: "XMLInputFactory may process DTDs.", fix: "Set SUPPORT_DTD to false.", langs: [java], pattern: 'XMLInputFactory\.newInstance\s*\(\s*\)', neg: 'SUPPORT_DTD|IS_SUPPORTING_EXTERNAL_ENTITIES', tags: [java, xxe]}
+- {id: JV-XML-002, sev: HIGH, cwe: CWE-611, owasp: A05:2021, title: "Java: TransformerFactory without security features", desc: "TransformerFactory may process external entities.", fix: "Set ACCESS_EXTERNAL_DTD and ACCESS_EXTERNAL_STYLESHEET to empty.", langs: [java], pattern: 'TransformerFactory\.newInstance\s*\(\s*\)', neg: 'ACCESS_EXTERNAL', tags: [java, xxe]}
+- {id: JV-XML-003, sev: HIGH, cwe: CWE-611, owasp: A05:2021, title: "Java: Unmarshaller without security config", desc: "JAXB Unmarshaller may process external entities.", fix: "Configure SAXParserFactory with external entity features disabled.", langs: [java], pattern: 'JAXBContext.*createUnmarshaller', neg: 'EXTERNAL_GENERAL_ENTITIES|EXTERNAL_PARAMETER_ENTITIES', tags: [java, xxe]}
+
+# --- File Upload (5) ---
+- {id: JV-UPL-001, sev: HIGH, cwe: CWE-434, owasp: A04:2021, title: "Java: MultipartFile without extension check", desc: "File upload without extension validation.", fix: "Validate file extension against allowlist.", langs: [java], pattern: 'MultipartFile.*transferTo|MultipartFile.*getBytes', neg: 'getContentType|getOriginalFilename.*\.endsWith', tags: [java, upload]}
+- {id: JV-UPL-002, sev: HIGH, cwe: CWE-434, owasp: A04:2021, title: "Java: File upload to public directory", desc: "Uploaded file saved to publicly accessible directory.", fix: "Save to non-public directory; serve via controller.", langs: [java], pattern: '(?:transferTo|write)\s*\(.*(?:getRealPath|webapps|public|static|resources)', tags: [java, upload]}

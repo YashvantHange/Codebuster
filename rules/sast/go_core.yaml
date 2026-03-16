@@ -1,0 +1,158 @@
+rules:
+- id: CMD010
+  title: Go exec.Command with user input in shell
+  sev: HIGH
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: exec.Command() with shell execution is vulnerable to command injection.
+  fix: Use exec.Command() with separate arguments, not shell execution.
+  langs:
+  - go
+  pattern: exec\.Command\s*\(\s*['\"]sh['\"]|exec\.Command\s*\(\s*['\"]bash['\"]
+  references:
+  - https://cwe.mitre.org/data/definitions/78.html
+  examples:
+  - exec.Command("sh", "-c", userCommand)
+- id: SAST-GO-SQL-001
+  sev: CRITICAL
+  title: fmt.Sprintf SQL injection
+  cwe: CWE-89
+  owasp: A03:2021
+  desc: SQL built with fmt.Sprintf
+  fix: 'Use ? placeholders: db.Query(''WHERE id=?'',id)'
+  langs:
+  - go
+  pattern: db\.(?:Query|QueryRow|Exec)\s*\(\s*fmt\.Sprintf\s*\(
+  neg: ''
+- id: SAST-GO-SQL-002
+  sev: CRITICAL
+  title: String concat in SQL
+  cwe: CWE-89
+  owasp: A03:2021
+  desc: SQL query with string concatenation
+  fix: Use parameterized queries
+  langs:
+  - go
+  pattern: db\.(?:Query|QueryRow|Exec)\s*\(\s*(?:\"[^\"]*\"\s*\+|`[^`]*`\s*\+)
+  neg: ''
+- id: SAST-GO-SQL-003
+  sev: CRITICAL
+  title: GORM Raw injection
+  cwe: CWE-89
+  owasp: A03:2021
+  desc: GORM Raw/Where with string concat
+  fix: 'Use GORM parameterized: db.Where(''id=?'',id)'
+  langs:
+  - go
+  pattern: (?:\.Raw|\.Where|\.Having)\s*\(\s*(?:fmt\.Sprintf|\"[^\"]*\"\s*\+)
+  neg: ''
+- id: SAST-GO-CMD-001
+  sev: CRITICAL
+  title: exec.Command sh -c
+  cwe: CWE-78
+  owasp: A03:2021
+  desc: exec.Command sh -c with user input = injection
+  fix: Use exec.Command with fixed args array
+  langs:
+  - go
+  pattern: exec\.Command\s*\(\s*"(?:sh|bash|cmd\.exe)".*"-c"
+  neg: ''
+- id: SAST-GO-CMD-002
+  sev: CRITICAL
+  title: exec.Command with concat
+  cwe: CWE-78
+  owasp: A03:2021
+  desc: exec.Command with string concat
+  fix: Pass each argument separately
+  langs:
+  - go
+  pattern: exec\.Command\s*\(.*\+.*(?:r\.FormValue|r\.URL\.Query|c\.Query)
+  neg: ''
+- id: SAST-GO-PATH-001
+  sev: HIGH
+  title: filepath.Join without check
+  cwe: CWE-22
+  owasp: A01:2021
+  desc: filepath.Join without HasPrefix validation
+  fix: Clean path and verify HasPrefix(full,base)
+  langs:
+  - go
+  pattern: filepath\.Join\s*\(.*(?:FormValue|Query|Param|Header)
+  neg: filepath\.Clean|strings\.HasPrefix
+- id: SAST-GO-PATH-002
+  sev: HIGH
+  title: os.ReadFile with user path
+  cwe: CWE-22
+  owasp: A01:2021
+  desc: os.ReadFile with user-controlled path
+  fix: Validate path stays within allowed directory
+  langs:
+  - go
+  pattern: os\.ReadFile\s*\(.*(?:FormValue|Query|Param)
+  neg: ''
+- id: SAST-GO-SSRF-001
+  sev: HIGH
+  title: http.Get with user URL
+  cwe: CWE-918
+  owasp: A10:2021
+  desc: http.Get with user-controlled URL
+  fix: Parse URL and validate host against allowlist
+  langs:
+  - go
+  pattern: http\.(?:Get|Post|Do)\s*\(.*(?:FormValue|Query|Param|Header)
+  neg: ''
+- id: SAST-GO-CRYPTO-001
+  sev: HIGH
+  title: math/rand for security
+  cwe: CWE-338
+  owasp: A02:2021
+  desc: math/rand is not cryptographically secure
+  fix: Use crypto/rand.Read()
+  langs:
+  - go
+  pattern: rand\.(?:Int|Intn|Float|Seed)\s*\(
+  neg: '"crypto/rand"'
+- id: SAST-GO-CRYPTO-002
+  sev: HIGH
+  title: TLS InsecureSkipVerify
+  cwe: CWE-295
+  owasp: A02:2021
+  desc: InsecureSkipVerify disables cert validation
+  fix: Remove InsecureSkipVerify
+  langs:
+  - go
+  pattern: InsecureSkipVerify\s*:\s*true
+  neg: ''
+- id: SAST-GO-CRYPTO-003
+  sev: MEDIUM
+  title: Hardcoded secret
+  cwe: CWE-798
+  owasp: A07:2021
+  desc: Secret key hardcoded as constant
+  fix: Use os.Getenv('SECRET_KEY')
+  langs:
+  - go
+  pattern: (?:jwt|secret|password|key|token)\s*:?=\s*\"[A-Za-z0-9_\-!@#]{12,}\"
+  neg: os\.Getenv|viper\.Get
+- id: SAST-GO-TEMPLATE-001
+  sev: HIGH
+  title: text/template instead of html/template
+  cwe: CWE-79
+  owasp: A03:2021
+  desc: text/template does not auto-escape HTML
+  fix: Import html/template for web output
+  langs:
+  - go
+  pattern: '"text/template"'
+  neg: '"html/template"'
+- id: SAST-GO-RACE-001
+  sev: HIGH
+  title: Map access in goroutine
+  cwe: CWE-362
+  owasp: A04:2021
+  desc: Map accessed from goroutine without mutex
+  fix: Use sync.RWMutex or sync.Map
+  langs:
+  - go
+  pattern: go\s+func.*\{[^}]*\w+\[
+  neg: sync\.|\.Lock\(\)|\.RLock\(\)

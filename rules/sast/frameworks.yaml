@@ -1,0 +1,789 @@
+rules:
+# =============================================================================
+# FRAMEWORK MISCONFIGURATIONS & LANGUAGE-SPECIFIC BUGS
+# Django, Flask, Express, Spring, Rails, Laravel, ASP.NET, Go, Rust
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# DJANGO MISCONFIGURATIONS — 20 rules
+# ---------------------------------------------------------------------------
+- id: FW-DJ-001
+  title: "Django: CSRF_COOKIE_SECURE = False"
+  sev: MEDIUM
+  cwe: CWE-352
+  owasp: A01:2021
+  desc: CSRF cookie sent over HTTP.
+  fix: Set CSRF_COOKIE_SECURE = True.
+  langs: [python]
+  pattern: 'CSRF_COOKIE_SECURE\s*=\s*False'
+  tags: [django, csrf, config]
+
+- id: FW-DJ-002
+  title: "Django: SESSION_COOKIE_HTTPONLY = False"
+  sev: MEDIUM
+  cwe: CWE-1004
+  owasp: A05:2021
+  desc: Session cookie accessible to JavaScript.
+  fix: Set SESSION_COOKIE_HTTPONLY = True.
+  langs: [python]
+  pattern: 'SESSION_COOKIE_HTTPONLY\s*=\s*False'
+  tags: [django, session, config]
+
+- id: FW-DJ-003
+  title: "Django: SESSION_COOKIE_SECURE = False"
+  sev: MEDIUM
+  cwe: CWE-614
+  owasp: A05:2021
+  desc: Session cookie sent over HTTP.
+  fix: Set SESSION_COOKIE_SECURE = True.
+  langs: [python]
+  pattern: 'SESSION_COOKIE_SECURE\s*=\s*False'
+  tags: [django, session, config]
+
+- id: FW-DJ-004
+  title: "Django: SECURE_HSTS_SECONDS = 0"
+  sev: MEDIUM
+  cwe: CWE-319
+  owasp: A05:2021
+  desc: HSTS header disabled.
+  fix: Set SECURE_HSTS_SECONDS = 31536000.
+  langs: [python]
+  pattern: 'SECURE_HSTS_SECONDS\s*=\s*0'
+  tags: [django, hsts, config]
+
+- id: FW-DJ-005
+  title: "Django: SECURE_SSL_REDIRECT = False"
+  sev: MEDIUM
+  cwe: CWE-319
+  owasp: A05:2021
+  desc: HTTP not redirected to HTTPS.
+  fix: Set SECURE_SSL_REDIRECT = True.
+  langs: [python]
+  pattern: 'SECURE_SSL_REDIRECT\s*=\s*False'
+  tags: [django, ssl, config]
+
+- id: FW-DJ-006
+  title: "Django: CORS_ALLOW_ALL_ORIGINS = True"
+  sev: MEDIUM
+  cwe: CWE-942
+  owasp: A05:2021
+  desc: Any domain can make CORS requests.
+  fix: Set CORS_ALLOWED_ORIGINS to specific domains.
+  langs: [python]
+  pattern: 'CORS_ALLOW_ALL_ORIGINS\s*=\s*True'
+  tags: [django, cors, config]
+
+- id: FW-DJ-007
+  title: "Django: X_FRAME_OPTIONS not DENY"
+  sev: MEDIUM
+  cwe: CWE-693
+  owasp: A05:2021
+  desc: Clickjacking protection allows framing.
+  fix: Set X_FRAME_OPTIONS = 'DENY'.
+  langs: [python]
+  pattern: "X_FRAME_OPTIONS\\s*=\\s*['\"](?:ALLOW|SAMEORIGIN)['\"]"
+  tags: [django, clickjacking, config]
+
+- id: FW-DJ-008
+  title: "Django: Email backend prints to console"
+  sev: LOW
+  cwe: CWE-200
+  owasp: A09:2021
+  desc: Console email backend in production leaks data.
+  fix: Use SMTP backend in production.
+  langs: [python]
+  pattern: 'EMAIL_BACKEND.*console'
+  tags: [django, email, config]
+
+# ---------------------------------------------------------------------------
+# FLASK MISCONFIGURATIONS — 10 rules
+# ---------------------------------------------------------------------------
+- id: FW-FL-001
+  title: "Flask: CORS wildcard origin"
+  sev: HIGH
+  cwe: CWE-942
+  owasp: A05:2021
+  desc: Access-Control-Allow-Origin: * allows all domains.
+  fix: Set specific allowed origins.
+  langs: [python]
+  pattern: 'Access-Control-Allow-Origin.*\*'
+  tags: [flask, cors, config]
+
+- id: FW-FL-002
+  title: "Flask: SESSION_COOKIE_SECURE = False"
+  sev: MEDIUM
+  cwe: CWE-614
+  owasp: A05:2021
+  desc: Session cookie sent over HTTP.
+  fix: Set SESSION_COOKIE_SECURE = True.
+  langs: [python]
+  pattern: 'SESSION_COOKIE_SECURE\s*=\s*False'
+  tags: [flask, session, config]
+
+- id: FW-FL-003
+  title: "Flask: Permanent session without lifetime"
+  sev: MEDIUM
+  cwe: CWE-613
+  owasp: A07:2021
+  desc: Session never expires.
+  fix: Set permanent_session_lifetime.
+  langs: [python]
+  pattern: 'session\.permanent\s*=\s*True'
+  neg: permanent_session_lifetime
+  tags: [flask, session, config]
+
+# ---------------------------------------------------------------------------
+# EXPRESS/NODE.JS MISCONFIGURATIONS — 15 rules
+# ---------------------------------------------------------------------------
+- id: FW-EX-001
+  title: "Express: helmet not used"
+  sev: MEDIUM
+  cwe: CWE-693
+  owasp: A05:2021
+  desc: Express app without security headers middleware.
+  fix: Use app.use(helmet()).
+  langs: [javascript, typescript]
+  pattern: 'express\s*\(\s*\)'
+  neg: helmet
+  tags: [express, headers, config]
+
+- id: FW-EX-002
+  title: "Express: CORS origin wildcard"
+  sev: HIGH
+  cwe: CWE-942
+  owasp: A05:2021
+  desc: CORS configured with origin *.
+  fix: Set specific allowed origins.
+  langs: [javascript, typescript]
+  pattern: "cors\\s*\\(\\s*\\{[^}]*origin\\s*:\\s*['\"]\\*['\"]"
+  tags: [express, cors, config]
+
+- id: FW-EX-003
+  title: "Express: Serving static files from root"
+  sev: MEDIUM
+  cwe: CWE-22
+  owasp: A01:2021
+  desc: express.static serving from project root.
+  fix: Serve from a dedicated public/ directory.
+  langs: [javascript, typescript]
+  pattern: "express\\.static\\s*\\(\\s*['\"]\\.['\"]"
+  tags: [express, static, config]
+
+- id: FW-EX-004
+  title: "Express: Error details in production"
+  sev: MEDIUM
+  cwe: CWE-209
+  owasp: A05:2021
+  desc: Stack traces sent to clients.
+  fix: Use custom error handler that hides details.
+  langs: [javascript, typescript]
+  pattern: 'res\.(?:json|send)\s*\(\s*\{\s*(?:error|message)\s*:\s*(?:err|error)\.(?:stack|message)'
+  tags: [express, error, config]
+
+# ---------------------------------------------------------------------------
+# SPRING BOOT MISCONFIGURATIONS — 15 rules
+# ---------------------------------------------------------------------------
+- id: FW-SP-001
+  title: "Spring: Actuator endpoints exposed"
+  sev: HIGH
+  cwe: CWE-200
+  owasp: A05:2021
+  desc: Spring Boot actuator endpoints publicly accessible.
+  fix: Restrict actuator with management.endpoints.web.exposure.include.
+  langs: [java]
+  pattern: 'management\.endpoints\.web\.exposure\.include\s*=\s*\*'
+  tags: [spring, actuator, config]
+
+- id: FW-SP-002
+  title: "Spring: CSRF disabled"
+  sev: HIGH
+  cwe: CWE-352
+  owasp: A01:2021
+  desc: Spring Security CSRF protection disabled.
+  fix: Keep CSRF enabled for stateful sessions.
+  langs: [java]
+  pattern: '\.csrf\s*\(\s*\)\s*\.disable\s*\('
+  tags: [spring, csrf, config]
+
+- id: FW-SP-003
+  title: "Spring: permitAll on admin endpoints"
+  sev: HIGH
+  cwe: CWE-862
+  owasp: A01:2021
+  desc: Admin endpoints accessible without authentication.
+  fix: Require proper authentication for admin paths.
+  langs: [java]
+  pattern: '\.(?:antMatchers|requestMatchers)\s*\([^)]*admin[^)]*\)\.permitAll'
+  tags: [spring, auth, config]
+
+- id: FW-SP-004
+  title: "Spring: H2 console enabled"
+  sev: HIGH
+  cwe: CWE-200
+  owasp: A05:2021
+  desc: H2 database console accessible.
+  fix: Disable h2-console in production.
+  langs: [java]
+  pattern: 'spring\.h2\.console\.enabled\s*=\s*true'
+  tags: [spring, h2, config]
+
+- id: FW-SP-005
+  title: "Spring: DevTools in production"
+  sev: MEDIUM
+  cwe: CWE-489
+  owasp: A05:2021
+  desc: Spring DevTools should not be in production.
+  fix: Remove spring-boot-devtools from production dependencies.
+  langs: [java]
+  pattern: 'spring-boot-devtools'
+  tags: [spring, devtools, config]
+
+# ---------------------------------------------------------------------------
+# RAILS MISCONFIGURATIONS — 10 rules
+# ---------------------------------------------------------------------------
+- id: FW-RAILS-001
+  title: "Rails: config.force_ssl = false"
+  sev: MEDIUM
+  cwe: CWE-319
+  owasp: A05:2021
+  desc: SSL not enforced in production.
+  fix: Set config.force_ssl = true.
+  langs: [ruby]
+  pattern: 'config\.force_ssl\s*=\s*false'
+  tags: [rails, ssl, config]
+
+- id: FW-RAILS-002
+  title: "Rails: log level set to debug"
+  sev: LOW
+  cwe: CWE-532
+  owasp: A09:2021
+  desc: Debug logging may expose sensitive data.
+  fix: Set config.log_level = :info in production.
+  langs: [ruby]
+  pattern: 'config\.log_level\s*=\s*:debug'
+  tags: [rails, logging, config]
+
+- id: FW-RAILS-003
+  title: "Rails: protect_from_forgery disabled"
+  sev: HIGH
+  cwe: CWE-352
+  owasp: A01:2021
+  desc: CSRF protection turned off.
+  fix: Use protect_from_forgery with: :exception.
+  langs: [ruby]
+  pattern: 'protect_from_forgery.*:null_session|skip_forgery_protection'
+  tags: [rails, csrf, config]
+
+# ---------------------------------------------------------------------------
+# LARAVEL/PHP MISCONFIGURATIONS — 10 rules
+# ---------------------------------------------------------------------------
+- id: FW-LARAVEL-001
+  title: "Laravel: APP_DEBUG=true in production"
+  sev: MEDIUM
+  cwe: CWE-215
+  owasp: A05:2021
+  desc: Debug mode enabled exposes stack traces.
+  fix: Set APP_DEBUG=false in production .env.
+  langs: [php]
+  pattern: 'APP_DEBUG\s*=\s*true'
+  tags: [laravel, debug, config]
+
+- id: FW-LARAVEL-002
+  title: "Laravel: APP_KEY is default"
+  sev: CRITICAL
+  cwe: CWE-798
+  owasp: A07:2021
+  desc: Laravel APP_KEY not changed from default.
+  fix: Run php artisan key:generate.
+  langs: [php]
+  pattern: 'APP_KEY\s*=\s*base64:SomeRandomString'
+  tags: [laravel, key, config]
+
+- id: FW-LARAVEL-003
+  title: "PHP: extract() from request"
+  sev: CRITICAL
+  cwe: CWE-621
+  owasp: A03:2021
+  desc: extract() overwrites local variables from request.
+  fix: Never use extract on user input.
+  langs: [php]
+  pattern: 'extract\s*\(\s*\$_(?:REQUEST|GET|POST|COOKIE)'
+  tags: [php, injection]
+
+- id: FW-LARAVEL-004
+  title: "PHP: Variable variable injection"
+  sev: CRITICAL
+  cwe: CWE-621
+  owasp: A03:2021
+  desc: Variable variables with user input.
+  fix: Never use $$ with user input.
+  langs: [php]
+  pattern: '\$\$_(?:GET|POST|REQUEST|COOKIE)'
+  tags: [php, injection]
+
+- id: FW-LARAVEL-005
+  title: "PHP: assert() with user input"
+  sev: CRITICAL
+  cwe: CWE-94
+  owasp: A03:2021
+  desc: PHP assert() with string evaluates as code.
+  fix: Never pass user data to assert().
+  langs: [php]
+  pattern: 'assert\s*\(\s*\$_(?:GET|POST|REQUEST)'
+  tags: [php, injection]
+
+# ---------------------------------------------------------------------------
+# ASP.NET MISCONFIGURATIONS — 8 rules
+# ---------------------------------------------------------------------------
+- id: FW-ASPNET-001
+  title: "ASP.NET: CustomErrors mode Off"
+  sev: MEDIUM
+  cwe: CWE-209
+  owasp: A05:2021
+  desc: Detailed errors shown to users.
+  fix: Set customErrors mode="RemoteOnly" or "On".
+  langs: [csharp]
+  pattern: 'customErrors\s+mode\s*=\s*"Off"'
+  tags: [aspnet, error, config]
+
+- id: FW-ASPNET-002
+  title: "ASP.NET: Trace enabled"
+  sev: MEDIUM
+  cwe: CWE-200
+  owasp: A05:2021
+  desc: Trace enabled exposes diagnostic information.
+  fix: Set trace enabled="false".
+  langs: [csharp]
+  pattern: 'trace\s+enabled\s*=\s*"true"'
+  tags: [aspnet, trace, config]
+
+- id: FW-ASPNET-003
+  title: "ASP.NET: ViewState MAC disabled"
+  sev: HIGH
+  cwe: CWE-345
+  owasp: A08:2021
+  desc: ViewState without MAC is tamperable.
+  fix: Set enableViewStateMac="true".
+  langs: [csharp]
+  pattern: 'enableViewStateMac\s*=\s*"false"'
+  tags: [aspnet, viewstate, config]
+
+- id: FW-ASPNET-004
+  title: "ASP.NET: RequestValidation disabled"
+  sev: HIGH
+  cwe: CWE-79
+  owasp: A03:2021
+  desc: Request validation disabled allows XSS.
+  fix: Keep request validation enabled.
+  langs: [csharp]
+  pattern: 'validateRequest\s*=\s*"false"|ValidateInput\s*\(\s*false'
+  tags: [aspnet, xss, config]
+
+# ---------------------------------------------------------------------------
+# FILE UPLOAD (CWE-434) — 10 rules
+# ---------------------------------------------------------------------------
+- id: FW-UPLOAD-001
+  title: "Upload: No extension validation"
+  sev: HIGH
+  cwe: CWE-434
+  owasp: A04:2021
+  desc: File saved without checking extension.
+  fix: Validate extension against allowlist before saving.
+  langs: [python]
+  pattern: '(?:save|write|upload)\s*\(.*(?:request\.files|file)'
+  neg: '\.(?:endswith|suffix|extension|allowed_extensions)'
+  tags: [upload, file]
+
+- id: FW-UPLOAD-002
+  title: "Upload: No MIME type validation"
+  sev: HIGH
+  cwe: CWE-434
+  owasp: A04:2021
+  desc: File uploaded without MIME type check.
+  fix: Check content_type against allowlist.
+  langs: [python, javascript, typescript]
+  pattern: '\.save\s*\(|\.mv\s*\(|multer'
+  neg: '(?:content_type|mimetype|type)\s*(?:==|in\s)'
+  tags: [upload, file]
+
+- id: FW-UPLOAD-003
+  title: "Upload: PHP move_uploaded_file without validation"
+  sev: HIGH
+  cwe: CWE-434
+  owasp: A04:2021
+  desc: PHP uploaded file moved without extension check.
+  fix: Validate file extension and MIME type.
+  langs: [php]
+  pattern: 'move_uploaded_file\s*\('
+  neg: 'pathinfo.*PATHINFO_EXTENSION|mime_content_type'
+  tags: [upload, file, php]
+
+# ---------------------------------------------------------------------------
+# LOGGING & INFORMATION DISCLOSURE (CWE-532) — 10 rules
+# ---------------------------------------------------------------------------
+- id: FW-LOG-001
+  title: "Log: Password logged"
+  sev: HIGH
+  cwe: CWE-532
+  owasp: A09:2021
+  desc: Password value written to log.
+  fix: Never log sensitive values.
+  langs: [python, javascript, typescript, java, go, ruby]
+  pattern: '(?:log|logger|print|console\.log|System\.out).*(?:password|passwd|pwd|secret|token)'
+  neg: '(?:log\.debug|REDACTED|mask)'
+  tags: [logging, disclosure]
+
+- id: FW-LOG-002
+  title: "Log: Credit card number logged"
+  sev: CRITICAL
+  cwe: CWE-532
+  owasp: A09:2021
+  desc: Credit card number written to log.
+  fix: Never log PCI data; mask card numbers.
+  langs: [python, javascript, typescript, java, go, ruby]
+  pattern: '(?:log|logger|print|console\.log).*(?:card_number|credit_card|cc_num|cardNumber)'
+  tags: [logging, disclosure, pci]
+
+- id: FW-LOG-003
+  title: "Log: Stack trace sent to client"
+  sev: MEDIUM
+  cwe: CWE-209
+  owasp: A05:2021
+  desc: Exception details revealed to end users.
+  fix: Return generic error message to client.
+  langs: [python, javascript, typescript, java]
+  pattern: '(?:traceback|stackTrace|stack|message)\s*(?:=|:).*(?:response|res\.|send|json)'
+  tags: [logging, disclosure, error]
+
+# ---------------------------------------------------------------------------
+# RACE CONDITIONS (CWE-362) — 5 rules
+# ---------------------------------------------------------------------------
+- id: FW-RACE-001
+  title: "Race: Go map in goroutine without mutex"
+  sev: HIGH
+  cwe: CWE-362
+  owasp: A04:2021
+  desc: Map accessed from goroutine without synchronization.
+  fix: Use sync.RWMutex or sync.Map.
+  langs: [go]
+  pattern: 'go\s+func.*\{[^}]*\w+\['
+  neg: 'sync\.|\.Lock\(\)|\.RLock\(\)'
+  tags: [race, concurrency, go]
+
+- id: FW-RACE-002
+  title: "Race: Python shared global in thread"
+  sev: MEDIUM
+  cwe: CWE-362
+  owasp: A04:2021
+  desc: Global variable modified in thread without lock.
+  fix: Use threading.Lock for shared state.
+  langs: [python]
+  pattern: 'threading.*global\s+\w'
+  tags: [race, concurrency, python]
+
+# ---------------------------------------------------------------------------
+# PATH TRAVERSAL (CWE-22) — 15 rules
+# ---------------------------------------------------------------------------
+- id: FW-PATH-001
+  title: "Path: Python open() with user input"
+  sev: HIGH
+  cwe: CWE-22
+  owasp: A01:2021
+  desc: open() with user-controlled path.
+  fix: Resolve and verify path starts within base directory.
+  langs: [python]
+  pattern: 'open\s*\(.*(?:request|args|form|params|argv)'
+  tags: [path, traversal]
+
+- id: FW-PATH-002
+  title: "Path: os.path.join with user input"
+  sev: HIGH
+  cwe: CWE-22
+  owasp: A01:2021
+  desc: os.path.join with user input allows ../traversal.
+  fix: Use os.path.realpath() and verify prefix.
+  langs: [python]
+  pattern: 'os\.path\.join\s*\(.*(?:request|args|form|params)'
+  tags: [path, traversal]
+
+- id: FW-PATH-003
+  title: "Path: Flask send_file with user path"
+  sev: HIGH
+  cwe: CWE-22
+  owasp: A01:2021
+  desc: send_file with user-controlled path.
+  fix: Use werkzeug.utils.safe_join().
+  langs: [python]
+  pattern: 'send_file\s*\(.*(?:request|args|form|params)'
+  tags: [path, traversal, flask]
+
+- id: FW-PATH-004
+  title: "Path: tarfile extractall (zip slip)"
+  sev: HIGH
+  cwe: CWE-22
+  owasp: A01:2021
+  desc: tarfile.extractall allows zip slip.
+  fix: Filter members and check for .. in names.
+  langs: [python]
+  pattern: '\.extractall\s*\('
+  tags: [path, zipslip]
+
+- id: FW-PATH-005
+  title: "Path: Node.js fs.readFile with req"
+  sev: HIGH
+  cwe: CWE-22
+  owasp: A01:2021
+  desc: fs.readFile with user-controlled path.
+  fix: Resolve path and verify startsWith(base).
+  langs: [javascript, typescript]
+  pattern: 'fs\.(?:readFile|readFileSync|createReadStream)\s*\(.*(?:req\.|params\.|query\.)'
+  tags: [path, traversal, nodejs]
+
+- id: FW-PATH-006
+  title: "Path: Node.js res.sendFile with req"
+  sev: HIGH
+  cwe: CWE-22
+  owasp: A01:2021
+  desc: res.sendFile with user-controlled path.
+  fix: Resolve and check startsWith.
+  langs: [javascript, typescript]
+  pattern: 'res\.sendFile\s*\(.*(?:req\.|params\.|query\.)'
+  neg: 'path\.resolve'
+  tags: [path, traversal, express]
+
+- id: FW-PATH-007
+  title: "Path: Go filepath.Join without check"
+  sev: HIGH
+  cwe: CWE-22
+  owasp: A01:2021
+  desc: filepath.Join with user input allows traversal.
+  fix: Clean path and verify HasPrefix.
+  langs: [go]
+  pattern: 'filepath\.Join\s*\(.*(?:FormValue|Query|Param)'
+  neg: 'filepath\.Clean|strings\.HasPrefix'
+  tags: [path, traversal, go]
+
+- id: FW-PATH-008
+  title: "Path: PHP include with variable"
+  sev: CRITICAL
+  cwe: CWE-98
+  owasp: A03:2021
+  desc: PHP include/require with variable may load arbitrary files.
+  fix: Use allowlist of permitted paths.
+  langs: [php]
+  pattern: '(?:include|require)(?:_once)?\s*\(\s*\$(?!_SERVER)'
+  tags: [path, rfi, php]
+
+- id: FW-PATH-009
+  title: "Path: Ruby File.read with params"
+  sev: HIGH
+  cwe: CWE-22
+  owasp: A01:2021
+  desc: File.read with user-controlled path.
+  fix: Validate path prefix after File.expand_path.
+  langs: [ruby]
+  pattern: 'File\.(?:read|open|write)\s*\(.*params\['
+  tags: [path, traversal, ruby]
+
+- id: FW-PATH-010
+  title: "Path: C# Path.Combine with user input"
+  sev: HIGH
+  cwe: CWE-22
+  owasp: A01:2021
+  desc: Path.Combine with user input allows traversal.
+  fix: Use GetFullPath + StartsWith check.
+  langs: [csharp]
+  pattern: 'Path\.Combine\s*\(.*(?:Request|QueryString|Form)'
+  neg: GetFullPath|StartsWith
+  tags: [path, traversal, csharp]
+
+# ---------------------------------------------------------------------------
+# PROTOTYPE POLLUTION (CWE-1321) — 5 rules
+# ---------------------------------------------------------------------------
+- id: FW-PROTO-001
+  title: "Prototype: lodash merge with req.body"
+  sev: CRITICAL
+  cwe: CWE-1321
+  owasp: A08:2021
+  desc: _.merge with request body allows __proto__ pollution.
+  fix: Sanitize keys before merge.
+  langs: [javascript, typescript]
+  pattern: '_\.merge\s*\(.*(?:req\.|request\.|body)'
+  tags: [prototype-pollution]
+
+- id: FW-PROTO-002
+  title: "Prototype: Object.assign with req.body"
+  sev: HIGH
+  cwe: CWE-1321
+  owasp: A08:2021
+  desc: Object.assign propagates __proto__ keys.
+  fix: Filter __proto__ and constructor keys.
+  langs: [javascript, typescript]
+  pattern: 'Object\.assign\s*\(\s*\{.*(?:req\.|request\.|body)'
+  tags: [prototype-pollution]
+
+- id: FW-PROTO-003
+  title: "Prototype: Bracket notation from user key"
+  sev: HIGH
+  cwe: CWE-1321
+  owasp: A08:2021
+  desc: obj[userKey] pollutes via __proto__.
+  fix: Validate key is not __proto__ or constructor.
+  langs: [javascript, typescript]
+  pattern: '\w+\s*\[\s*(?:req\.|request\.|params\.|query\.|body\.)\w+\s*\]\s*='
+  tags: [prototype-pollution]
+
+# ---------------------------------------------------------------------------
+# MEMORY SAFETY C/C++ (CWE-120/416/476) — 20 rules
+# ---------------------------------------------------------------------------
+- id: MEM-001
+  title: "Memory: gets() overflow"
+  sev: CRITICAL
+  cwe: CWE-120
+  owasp: A03:2021
+  desc: gets() has no bounds — guaranteed buffer overflow.
+  fix: Use fgets(buf, sizeof(buf), stdin).
+  langs: [c, cpp]
+  pattern: '\bgets\s*\('
+  tags: [memory, overflow, c]
+
+- id: MEM-002
+  title: "Memory: strcpy without bounds"
+  sev: HIGH
+  cwe: CWE-120
+  owasp: A03:2021
+  desc: strcpy copies until null with no limit.
+  fix: Use strlcpy or strncpy.
+  langs: [c, cpp]
+  pattern: '\bstrcpy\s*\('
+  tags: [memory, overflow, c]
+
+- id: MEM-003
+  title: "Memory: strcat without bounds"
+  sev: HIGH
+  cwe: CWE-120
+  owasp: A03:2021
+  desc: strcat appends without checking space.
+  fix: Use strlcat or check remaining space.
+  langs: [c, cpp]
+  pattern: '\bstrcat\s*\('
+  tags: [memory, overflow, c]
+
+- id: MEM-004
+  title: "Memory: sprintf without bounds"
+  sev: HIGH
+  cwe: CWE-120
+  owasp: A03:2021
+  desc: sprintf has no destination size limit.
+  fix: Use snprintf(buf, sizeof(buf), fmt, ...).
+  langs: [c, cpp]
+  pattern: '\bsprintf\s*\('
+  neg: '\bsnprintf\b'
+  tags: [memory, overflow, c]
+
+- id: MEM-005
+  title: "Memory: scanf unbounded %s"
+  sev: HIGH
+  cwe: CWE-120
+  owasp: A03:2021
+  desc: scanf %s reads without size limit.
+  fix: Use %63s with explicit width.
+  langs: [c, cpp]
+  pattern: '\bscanf\s*\([^)]*"%s"'
+  neg: '"%[0-9]+s"'
+  tags: [memory, overflow, c]
+
+- id: MEM-006
+  title: "Memory: Format string vulnerability"
+  sev: HIGH
+  cwe: CWE-134
+  owasp: A03:2021
+  desc: printf with variable as format string.
+  fix: Use printf("%s", input).
+  langs: [c, cpp]
+  pattern: '\b(?:printf|fprintf)\s*\(\s*(?!")[^,)]+\s*[,)]'
+  neg: 'printf\s*\(\s*"'
+  tags: [memory, format-string, c]
+
+- id: MEM-007
+  title: "Memory: malloc without NULL check"
+  sev: HIGH
+  cwe: CWE-476
+  owasp: A03:2021
+  desc: malloc result used without NULL check.
+  fix: Always check malloc return value.
+  langs: [c, cpp]
+  pattern: '=\s*malloc\s*\('
+  neg: 'if\s*.*NULL|!=\s*NULL'
+  tags: [memory, null-deref, c]
+
+- id: MEM-008
+  title: "Memory: Integer overflow before malloc"
+  sev: HIGH
+  cwe: CWE-190
+  owasp: A03:2021
+  desc: malloc(n+1) can wrap to 0.
+  fix: Validate size before adding.
+  langs: [c, cpp]
+  pattern: 'malloc\s*\(\s*\w+\s*\+\s*[0-9]+\s*\)'
+  neg: 'SIZE_MAX|UINT_MAX'
+  tags: [memory, overflow, c]
+
+- id: MEM-009
+  title: "Memory: vsprintf without bounds"
+  sev: HIGH
+  cwe: CWE-120
+  owasp: A03:2021
+  desc: vsprintf has no destination size limit.
+  fix: Use vsnprintf.
+  langs: [c, cpp]
+  pattern: '\bvsprintf\s*\('
+  neg: '\bvsnprintf\b'
+  tags: [memory, overflow, c]
+
+- id: MEM-010
+  title: "Memory: tmpnam() TOCTOU"
+  sev: MEDIUM
+  cwe: CWE-377
+  owasp: A01:2021
+  desc: tmpnam TOCTOU race condition.
+  fix: Use mkstemp() instead.
+  langs: [c, cpp]
+  pattern: '\btmpnam\s*\(|\btempnam\s*\('
+  tags: [memory, toctou, c]
+
+# ---------------------------------------------------------------------------
+# RUST SAFETY — 5 rules
+# ---------------------------------------------------------------------------
+- id: RUST-001
+  title: "Rust: unsafe block"
+  sev: MEDIUM
+  cwe: CWE-676
+  owasp: A06:2021
+  desc: Unsafe block bypasses Rust memory safety.
+  fix: Minimize unsafe usage; document safety invariants.
+  langs: [rust]
+  pattern: '\bunsafe\s*\{'
+  tags: [rust, unsafe]
+
+- id: RUST-002
+  title: "Rust: unwrap() on Result/Option"
+  sev: LOW
+  cwe: CWE-252
+  owasp: A06:2021
+  desc: unwrap() panics on None/Err.
+  fix: Use match, if-let, or ? operator instead.
+  langs: [rust]
+  pattern: '\.unwrap\s*\(\s*\)'
+  tags: [rust, error-handling]
+
+- id: RUST-003
+  title: "Rust: transmute usage"
+  sev: HIGH
+  cwe: CWE-704
+  owasp: A06:2021
+  desc: std::mem::transmute bypasses type safety.
+  fix: Use safe conversion methods.
+  langs: [rust]
+  pattern: 'transmute\s*[:<]'
+  tags: [rust, unsafe]

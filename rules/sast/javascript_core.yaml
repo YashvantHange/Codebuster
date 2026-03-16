@@ -1,0 +1,117 @@
+rules:
+- id: SQL008
+  title: Node.js mysql.query with string concatenation
+  sev: HIGH
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: mysql.query() with string concatenation allows SQL injection.
+  fix: Use parameterized queries with ? placeholders.
+  langs:
+  - javascript
+  pattern: \.query\s*\(\s*['\"].*\+.*['\"]
+  references:
+  - https://cwe.mitre.org/data/definitions/89.html
+  examples:
+  - connection.query('SELECT * FROM users WHERE id = ' + user_id)
+- id: SQL009
+  title: Sequelize raw query with user input
+  sev: HIGH
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: Sequelize.raw() or sequelize.query() with string interpolation allows SQL
+    injection.
+  fix: Use Sequelize parameterized queries with $placeholder syntax.
+  langs:
+  - javascript
+  pattern: (raw|query)\s*\(\s*['\"].*\+.*['\"]|(raw|query)\s*\(\s*`.*\$\{.*\}.*`
+  references:
+  - https://cwe.mitre.org/data/definitions/89.html
+  examples:
+  - sequelize.query(`SELECT * FROM users WHERE id = ${user_id}`)
+- id: CMD006
+  title: Node.js child_process.exec() with user input
+  sev: HIGH
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: child_process.exec() executes shell commands and is vulnerable to command
+    injection.
+  fix: Use child_process.spawn() or child_process.execFile() with argument arrays.
+  langs:
+  - javascript
+  pattern: child_process\.exec\s*\(
+  references:
+  - https://cwe.mitre.org/data/definitions/78.html
+  examples:
+  - child_process.exec(`ls ${directory}`)
+- id: PATH002
+  title: Node.js fs.readFile() with user input
+  sev: HIGH
+  cwe: CWE-22
+  owasp: A01:2021-Broken Access Control
+  desc: fs.readFile() with user-controlled path allows path traversal.
+  fix: Validate paths, use path.join() with base directory, check for '..' sequences.
+  langs:
+  - javascript
+  pattern: fs\.readFile\s*\(\s*\$?\w+
+  references:
+  - https://cwe.mitre.org/data/definitions/22.html
+  examples:
+  - fs.readFile(req.params.filename)
+- id: XSS003
+  title: JavaScript innerHTML with user input
+  sev: HIGH
+  cwe: CWE-79
+  owasp: A03:2021-Injection
+  desc: innerHTML assignment with user input allows XSS attacks.
+  fix: Use textContent or properly escape HTML before assigning to innerHTML.
+  langs:
+  - javascript
+  pattern: \.innerHTML\s*=\s*\$?\w+
+  references:
+  - https://cwe.mitre.org/data/definitions/79.html
+  examples:
+  - element.innerHTML = userInput
+- id: SAST-JS-XSS-002
+  sev: HIGH
+  title: document.write with user data
+  cwe: CWE-79
+  owasp: A03:2021
+  desc: document.write with user-controlled data
+  fix: Never use document.write
+  langs:
+  - javascript
+  pattern: document\.write\s*\(.*(?:location|cookie|localStorage|user|param)
+  neg: ''
+- id: SAST-JS-XSS-004
+  sev: HIGH
+  title: jQuery html() with user data
+  cwe: CWE-79
+  owasp: A03:2021
+  desc: $(selector).html(userInput) executes scripts
+  fix: Use .text() or sanitize before .html()
+  langs:
+  - javascript
+  pattern: \$\s*\([^)]+\)\.html\s*\(.*(?:user|input|data|param|location)
+  neg: ''
+- id: SAST-JS-XSS-006
+  sev: MEDIUM
+  title: postMessage without origin check
+  cwe: CWE-346
+  owasp: A01:2021
+  desc: message listener without origin validation
+  fix: Always check event.origin === 'https://trusted.com'
+  langs:
+  - javascript
+  pattern: addEventListener\s*\(\s*['\"]message['\"]
+  neg: event\.origin|e\.origin|msg\.origin
+- id: SAST-JS-PATH-004
+  sev: CRITICAL
+  title: require() with user path
+  cwe: CWE-22
+  owasp: A01:2021
+  desc: require with user input loads arbitrary modules
+  fix: Never pass user input to require()
+  langs:
+  - javascript
+  pattern: require\s*\(.*(?:req\.|params\.|query\.|body\.)
+  neg: ''

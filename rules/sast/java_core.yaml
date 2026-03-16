@@ -1,0 +1,300 @@
+rules:
+- id: SQL006
+  title: JDBC Statement instead of PreparedStatement
+  sev: HIGH
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: Using Statement instead of PreparedStatement allows SQL injection.
+  fix: Use PreparedStatement with parameter placeholders (?).
+  langs:
+  - java
+  pattern: createStatement\s*\(
+  references:
+  - https://cwe.mitre.org/data/definitions/89.html
+  examples:
+  - Statement stmt = conn.createStatement();
+- id: CMD009
+  title: Java Runtime.exec() with user input
+  sev: HIGH
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: Runtime.exec() with string command is vulnerable to command injection.
+  fix: Use ProcessBuilder with command array or validate input.
+  langs:
+  - java
+  pattern: Runtime\.getRuntime\(\)\.exec\s*\(
+  references:
+  - https://cwe.mitre.org/data/definitions/78.html
+  examples:
+  - Runtime.getRuntime().exec("rm " + filename)
+- id: PATH003
+  title: Java new File() with user input
+  sev: HIGH
+  cwe: CWE-22
+  owasp: A01:2021-Broken Access Control
+  desc: new File() with user-controlled path allows path traversal.
+  fix: Validate paths, use Paths.get() with base directory, check for '..' sequences.
+  langs:
+  - java
+  pattern: new\s+File\s*\(\s*[^)]+\)
+  references:
+  - https://cwe.mitre.org/data/definitions/22.html
+  examples:
+  - new File(request.getParameter("file"))
+- id: DESER003
+  title: Java ObjectInputStream.readObject()
+  sev: HIGH
+  cwe: CWE-502
+  owasp: A08:2021-Software and Data Integrity Failures
+  desc: ObjectInputStream.readObject() can execute arbitrary code when deserializing
+    untrusted data.
+  fix: Use safe serialization formats like JSON or implement readResolve() validation.
+  langs:
+  - java
+  pattern: ObjectInputStream.*\.readObject\s*\(
+  references:
+  - https://cwe.mitre.org/data/definitions/502.html
+  examples:
+  - ObjectInputStream ois = new ObjectInputStream(is); ois.readObject();
+- id: SAST-JAVA-SQL-001
+  sev: CRITICAL
+  title: JDBC Statement injection
+  cwe: CWE-89
+  owasp: A03:2021
+  desc: Statement.execute with string concat
+  fix: Use PreparedStatement with ? placeholders
+  langs:
+  - java
+  pattern: Statement\b[^;]*execute(?:Query|Update|Batch)\s*\(.*\+
+  neg: PreparedStatement
+- id: SAST-JAVA-SQL-002
+  sev: CRITICAL
+  title: JPA createQuery injection
+  cwe: CWE-89
+  owasp: A03:2021
+  desc: createQuery with JPQL string concat
+  fix: Use .setParameter('id',val)
+  langs:
+  - java
+  pattern: createQuery\s*\(.*\+
+  neg: setParameter|:[\w]+
+- id: SAST-JAVA-SQL-003
+  sev: CRITICAL
+  title: createNativeQuery injection
+  cwe: CWE-89
+  owasp: A03:2021
+  desc: createNativeQuery with concat
+  fix: Use ?1 positional params and setParameter
+  langs:
+  - java
+  pattern: createNativeQuery\s*\(.*\+
+  neg: setParameter|\?[0-9]
+- id: SAST-JAVA-SQL-004
+  sev: CRITICAL
+  title: JdbcTemplate injection
+  cwe: CWE-89
+  owasp: A03:2021
+  desc: jdbcTemplate.query/update with concat
+  fix: Use ? placeholders with Object[] array
+  langs:
+  - java
+  pattern: jdbcTemplate\.(?:query|queryFor|execute|update)\s*\(.*\+
+  neg: \?|new Object\[\]
+- id: SAST-JAVA-SQL-005
+  sev: CRITICAL
+  title: Hibernate createQuery injection
+  cwe: CWE-89
+  owasp: A03:2021
+  desc: Hibernate HQL with concat
+  fix: Use session.createQuery().setParameter()
+  langs:
+  - java
+  pattern: session\.createQuery\s*\(.*\+
+  neg: setParameter
+- id: SAST-JAVA-SQL-006
+  sev: CRITICAL
+  title: MyBatis ${ } injection
+  cwe: CWE-89
+  owasp: A03:2021
+  desc: MyBatis ${ } substitution is injectable
+  fix: 'Use #{ } parameter substitution instead'
+  langs:
+  - java
+  pattern: \$\{(?!env\.|systemProperties\.)
+  neg: ''
+- id: SAST-JAVA-SQL-007
+  sev: CRITICAL
+  title: JNDI injection
+  cwe: CWE-74
+  owasp: A03:2021
+  desc: JNDI lookup with user input — Log4Shell class
+  fix: Never pass user data to JNDI lookup
+  langs:
+  - java
+  pattern: (?:InitialContext|Context)\(\)\.lookup\s*\(.*(?:getParameter|getHeader)
+  neg: ''
+- id: SAST-JAVA-SQL-008
+  sev: CRITICAL
+  title: SpEL injection
+  cwe: CWE-94
+  owasp: A03:2021
+  desc: SpEL expression from user input = RCE
+  fix: Never evaluate user input as SpEL
+  langs:
+  - java
+  pattern: parseExpression\s*\(.*(?:getParameter|getHeader|request)
+  neg: ''
+- id: SAST-JAVA-CMD-001
+  sev: CRITICAL
+  title: Runtime.exec with concat
+  cwe: CWE-78
+  owasp: A03:2021
+  desc: Runtime.exec with string concat
+  fix: Use ProcessBuilder with argument array
+  langs:
+  - java
+  pattern: Runtime\.getRuntime\(\)\.exec\s*\(.*\+
+  neg: ''
+- id: SAST-JAVA-CMD-002
+  sev: CRITICAL
+  title: ProcessBuilder with shell -c
+  cwe: CWE-78
+  owasp: A03:2021
+  desc: ProcessBuilder sh -c with user input
+  fix: Use fixed command array without shell
+  langs:
+  - java
+  pattern: new ProcessBuilder\s*\(.*(?:\"-c\"|\"/c\")
+  neg: ''
+- id: SAST-JAVA-CMD-003
+  sev: HIGH
+  title: GroovyShell evaluate
+  cwe: CWE-94
+  owasp: A03:2021
+  desc: GroovyShell.evaluate with user input = RCE
+  fix: Never execute user input as Groovy
+  langs:
+  - java
+  pattern: GroovyShell\s*\(\s*\)\.evaluate\s*\(
+  neg: ''
+- id: SAST-JAVA-CMD-004
+  sev: HIGH
+  title: ScriptEngine eval injection
+  cwe: CWE-94
+  owasp: A03:2021
+  desc: ScriptEngine.eval with user-controlled script
+  fix: Never eval user input
+  langs:
+  - java
+  pattern: scriptEngine\.eval\s*\(.*(?:getParameter|getHeader|request)
+  neg: ''
+- id: SAST-JAVA-CMD-005
+  sev: HIGH
+  title: Reflection with user class name
+  cwe: CWE-470
+  owasp: A03:2021
+  desc: Class.forName with user input
+  fix: Use allowlist of permitted class names
+  langs:
+  - java
+  pattern: Class\.forName\s*\(.*(?:getParameter|getHeader|request)
+  neg: ''
+- id: SAST-JAVA-DESER-001
+  sev: CRITICAL
+  title: ObjectInputStream.readObject
+  cwe: CWE-502
+  owasp: A08:2021
+  desc: Java deserialization enables gadget chain RCE
+  fix: Use serialization filters (Java 9+) or avoid Java serialization
+  langs:
+  - java
+  pattern: ObjectInputStream\b[^;]*\.readObject\s*\(\s*\)
+  neg: ''
+- id: SAST-JAVA-DESER-002
+  sev: CRITICAL
+  title: XStream.fromXML
+  cwe: CWE-502
+  owasp: A08:2021
+  desc: XStream deserializes arbitrary classes
+  fix: Configure XStream allowed classes list
+  langs:
+  - java
+  pattern: xstream\.fromXML\s*\(
+  neg: addPermission|setupDefaultSecurity
+- id: SAST-JAVA-DESER-003
+  sev: HIGH
+  title: Jackson enableDefaultTyping
+  cwe: CWE-502
+  owasp: A08:2021
+  desc: enableDefaultTyping allows arbitrary types
+  fix: Use @JsonTypeInfo with allowlist
+  langs:
+  - java
+  pattern: enableDefaultTyping\s*\(
+  neg: ''
+- id: SAST-JAVA-DESER-004
+  sev: HIGH
+  title: SnakeYAML new Yaml()
+  cwe: CWE-502
+  owasp: A08:2021
+  desc: SnakeYAML deserializes arbitrary Java objects
+  fix: Use new Yaml(new SafeConstructor())
+  langs:
+  - java
+  pattern: new Yaml\s*\(\s*\)
+  neg: SafeConstructor
+- id: SAST-JAVA-CRYPTO-001
+  sev: HIGH
+  title: MD5 MessageDigest
+  cwe: CWE-328
+  owasp: A02:2021
+  desc: MD5 is cryptographically broken
+  fix: Use SHA-256; bcrypt for passwords
+  langs:
+  - java
+  pattern: MessageDigest\.getInstance\s*\(\s*['\"]MD5['\"]
+  neg: ''
+- id: SAST-JAVA-CRYPTO-002
+  sev: HIGH
+  title: SHA1 MessageDigest
+  cwe: CWE-328
+  owasp: A02:2021
+  desc: SHA-1 is broken
+  fix: Use SHA-256 minimum
+  langs:
+  - java
+  pattern: MessageDigest\.getInstance\s*\(\s*['\"]SHA-?1['\"]
+  neg: ''
+- id: SAST-JAVA-CRYPTO-003
+  sev: HIGH
+  title: AES/ECB cipher
+  cwe: CWE-327
+  owasp: A02:2021
+  desc: AES/ECB reveals data patterns
+  fix: Use AES/GCM/NoPadding
+  langs:
+  - java
+  pattern: Cipher\.getInstance\s*\(\s*['\"]AES/ECB
+  neg: ''
+- id: SAST-JAVA-CRYPTO-004
+  sev: HIGH
+  title: DES cipher
+  cwe: CWE-327
+  owasp: A02:2021
+  desc: DES/3DES are cryptographically weak
+  fix: Use AES-256-GCM
+  langs:
+  - java
+  pattern: Cipher\.getInstance\s*\(\s*['\"](?:DES|DESede)
+  neg: ''
+- id: SAST-JAVA-CRYPTO-005
+  sev: HIGH
+  title: RSA key under 2048 bits
+  cwe: CWE-326
+  owasp: A02:2021
+  desc: RSA below 2048 bits is factorizable
+  fix: Use .initialize(2048) minimum
+  langs:
+  - java
+  pattern: \.initialize\s*\(\s*(?:512|768|1024)\s*\)
+  neg: ''

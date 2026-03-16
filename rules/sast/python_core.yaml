@@ -1,0 +1,1499 @@
+rules:
+- id: SQL002
+  title: SQL Injection via f-string in SQL Query
+  sev: HIGH
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: f-string formatting in SQL queries allows SQL injection if user input is included.
+  fix: Use parameterized queries with placeholders instead of f-strings.
+  langs:
+  - python
+  pattern: execute\s*\(\s*f['\"].*\{.*\}.*['\"]
+  references:
+  - https://cwe.mitre.org/data/definitions/89.html
+  - https://owasp.org/www-community/attacks/SQL_Injection
+  examples:
+  - cursor.execute(f'SELECT * FROM users WHERE id = {user_id}')
+- id: SQL003
+  title: SQL Injection via .format() in SQL Query
+  sev: HIGH
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: String.format() in SQL queries allows SQL injection if user input is included.
+  fix: Use parameterized queries with placeholders instead of .format().
+  langs:
+  - python
+  pattern: execute\s*\(\s*['\"].*\{.*\}.*['\"]\s*\.\s*format\s*\(
+  references:
+  - https://cwe.mitre.org/data/definitions/89.html
+  examples:
+  - cursor.execute('SELECT * FROM users WHERE id = {}'.format(user_id))
+- id: SQL004
+  title: SQLAlchemy raw SQL with f-string
+  sev: HIGH
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: SQLAlchemy text() or execute() with f-string allows SQL injection.
+  fix: Use SQLAlchemy parameter binding with :param syntax.
+  langs:
+  - python
+  pattern: (text|execute)\s*\(\s*f['\"].*\{.*\}.*['\"]
+  references:
+  - https://cwe.mitre.org/data/definitions/89.html
+  examples:
+  - db.execute(text(f'SELECT * FROM users WHERE id = {user_id}'))
+- id: SQL005
+  title: Django ORM raw() with user input
+  sev: HIGH
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: Django raw() SQL queries with string formatting allow SQL injection.
+  fix: Use Django ORM methods or parameterized raw() queries.
+  langs:
+  - python
+  pattern: \.raw\s*\(\s*['\"].*\+.*['\"]|\.raw\s*\(\s*f['\"].*\{.*\}.*['\"]
+  references:
+  - https://cwe.mitre.org/data/definitions/89.html
+  examples:
+  - User.objects.raw('SELECT * FROM users WHERE id = ' + user_id)
+- id: CMD001
+  title: subprocess with shell=True
+  sev: HIGH
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: subprocess with shell=True allows command injection if user input is included.
+  fix: Use subprocess without shell=True and pass arguments as a list.
+  langs:
+  - python
+  pattern: subprocess\.(call|check_call|check_output|run|Popen)\s*\([^)]*shell\s*=\s*True
+  references:
+  - https://cwe.mitre.org/data/definitions/78.html
+  - https://owasp.org/www-community/attacks/Command_Injection
+  examples:
+  - subprocess.call(f'echo {user_input}', shell=True)
+- id: CMD002
+  title: os.system() with user input
+  sev: HIGH
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: os.system() executes shell commands and is vulnerable to command injection.
+  fix: Use subprocess without shell=True or validate/sanitize input.
+  langs:
+  - python
+  pattern: os\.system\s*\(
+  references:
+  - https://cwe.mitre.org/data/definitions/78.html
+  examples:
+  - os.system(f'rm {filename}')
+- id: CMD003
+  title: os.popen() with user input
+  sev: HIGH
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: os.popen() executes shell commands and is vulnerable to command injection.
+  fix: Use subprocess without shell=True.
+  langs:
+  - python
+  pattern: os\.popen\s*\(
+  references:
+  - https://cwe.mitre.org/data/definitions/78.html
+  examples:
+  - os.popen(f'ls {directory}')
+- id: CMD004
+  title: eval() with user input
+  sev: CRITICAL
+  cwe: CWE-95
+  owasp: A03:2021-Injection
+  desc: eval() executes arbitrary Python code and is extremely dangerous with user
+    input.
+  fix: Never use eval() with user input. Use safer alternatives like ast.literal_eval()
+    for literals only.
+  langs:
+  - python
+  pattern: \beval\s*\(
+  references:
+  - https://cwe.mitre.org/data/definitions/95.html
+  examples:
+  - eval(user_input)
+- id: CMD005
+  title: exec() with user input
+  sev: CRITICAL
+  cwe: CWE-95
+  owasp: A03:2021-Injection
+  desc: exec() executes arbitrary Python code and is extremely dangerous with user
+    input.
+  fix: Never use exec() with user input.
+  langs:
+  - python
+  pattern: \bexec\s*\(
+  references:
+  - https://cwe.mitre.org/data/definitions/95.html
+  examples:
+  - exec(user_code)
+- id: PATH001
+  title: open() with user-controlled path
+  sev: HIGH
+  cwe: CWE-22
+  owasp: A01:2021-Broken Access Control
+  desc: open() with user-controlled path allows path traversal attacks.
+  fix: Validate and sanitize file paths, use os.path.join() with base directory, check
+    for '..' sequences.
+  langs:
+  - python
+  pattern: open\s*\(\s*\$?\w+|file\s*\(\s*\$?\w+
+  neg: open\s*\(\s*['\"][^'\"]+['\"]
+  references:
+  - https://cwe.mitre.org/data/definitions/22.html
+  examples:
+  - open(user_provided_path)
+- id: SEC003
+  title: Django SECRET_KEY hardcoded
+  sev: CRITICAL
+  cwe: CWE-798
+  owasp: A07:2021-Identification and Authentication Failures
+  desc: Django SECRET_KEY hardcoded in settings file.
+  fix: Store SECRET_KEY in environment variable or use django-environ.
+  langs:
+  - python
+  pattern: SECRET_KEY\s*=\s*['\"][^'\"]{20,}['\"]
+  references:
+  - https://cwe.mitre.org/data/definitions/798.html
+  examples:
+  - SECRET_KEY = 'django-insecure-abcdefghijklmnopqrstuvwxyz'
+- id: CRYPTO004
+  title: random.random() for security
+  sev: HIGH
+  cwe: CWE-330
+  owasp: A02:2021-Cryptographic Failures
+  desc: random.random() is not cryptographically secure and should not be used for
+    security purposes.
+  fix: Use secrets module (Python) or crypto.randomBytes() (Node.js) for secure random
+    numbers.
+  langs:
+  - python
+  pattern: random\.random\s*\(
+  references:
+  - https://cwe.mitre.org/data/definitions/330.html
+  examples:
+  - token = str(random.random())
+- id: DESER001
+  title: pickle.loads() with untrusted input
+  sev: CRITICAL
+  cwe: CWE-502
+  owasp: A08:2021-Software and Data Integrity Failures
+  desc: pickle.loads() can execute arbitrary code when deserializing untrusted data.
+  fix: Avoid pickle for untrusted data. Use JSON or other safe serialization formats.
+  langs:
+  - python
+  pattern: pickle\.loads\s*\(
+  references:
+  - https://cwe.mitre.org/data/definitions/502.html
+  examples:
+  - pickle.loads(user_data)
+- id: DESER002
+  title: yaml.load() without SafeLoader
+  sev: HIGH
+  cwe: CWE-502
+  owasp: A08:2021-Software and Data Integrity Failures
+  desc: yaml.load() can execute arbitrary code. Use yaml.safe_load() instead.
+  fix: Use yaml.safe_load() for untrusted YAML data.
+  langs:
+  - python
+  pattern: yaml\.load\s*\([^)]*\)(?!\s*,\s*Loader\s*=\s*yaml\.SafeLoader)
+  references:
+  - https://cwe.mitre.org/data/definitions/502.html
+  - https://nvd.nist.gov/vuln/detail/CVE-2020-14343
+  examples:
+  - yaml.load(user_yaml)
+- id: XSS001
+  title: Jinja2 |safe filter with user input
+  sev: HIGH
+  cwe: CWE-79
+  owasp: A03:2021-Injection
+  desc: Jinja2 |safe filter disables auto-escaping and allows XSS if user input is
+    included.
+  fix: Remove |safe filter or use Jinja2 auto-escaping with proper escaping.
+  langs:
+  - python
+  pattern: \{\{.*\|safe\}\}
+  references:
+  - https://cwe.mitre.org/data/definitions/79.html
+  - https://owasp.org/www-community/attacks/xss/
+  examples:
+  - '{{ user_input|safe }}'
+- id: XSS002
+  title: Django mark_safe() with user input
+  sev: HIGH
+  cwe: CWE-79
+  owasp: A03:2021-Injection
+  desc: mark_safe() marks content as safe HTML, allowing XSS if user input is included.
+  fix: Remove mark_safe() or properly escape user input before marking as safe.
+  langs:
+  - python
+  pattern: mark_safe\s*\(
+  references:
+  - https://cwe.mitre.org/data/definitions/79.html
+  examples:
+  - mark_safe(user_input)
+- id: SAST-PY-SQL-002
+  title: SQL Injection via percent-format in execute()
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: SQL query constructed with %% string formatting and user input in execute()
+    allows SQL injection.
+  fix: Use parameterized queries or ORM parameter binding instead of string formatting.
+  langs:
+  - python
+  pattern: \\.execute\\s*\\(.*%\\s*\\(
+- id: SAST-PY-SQL-003
+  title: SQL Injection via .format() in execute()
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: SQL query constructed with .format() and user input in execute() allows SQL
+    injection.
+  fix: Use database parameter placeholders instead of Python .format().
+  langs:
+  - python
+  pattern: \\.execute\\s*\\(.*\\.format\\s*\\(
+- id: SAST-PY-SQL-004
+  title: SQL Injection via SQLAlchemy text() and f-string
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: Using SQLAlchemy text() with an f-string that embeds user input leads to SQL
+    injection.
+  fix: Use bound parameters with text() (e.g. :param) instead of f-strings.
+  langs:
+  - python
+  pattern: session\\.execute\\s*\\(\\s*text\\s*\\(f[\"']
+- id: SAST-PY-SQL-005
+  title: SQL Injection via Django raw() with concatenation
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: Django Model.objects.raw() using string concatenation with user input leads
+    to SQL injection.
+  fix: Use parameter placeholders in raw() or the ORM query APIs.
+  langs:
+  - python
+  pattern: \\.raw\\s*\\(\\s*[\"'].*\\+\\s*\\w
+- id: SAST-PY-SQL-006
+  title: SQL Injection via Django extra(where=...) concatenation
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: Django extra(where=[...]) with string concatenation of user input allows SQL
+    injection.
+  fix: Avoid extra(where=...) with raw SQL; use ORM filters or parameterized queries.
+  langs:
+  - python
+  pattern: \\.extra\\s*\\(.*where.*\\+
+- id: SAST-PY-SQL-007
+  title: SQL Injection via SQLAlchemy engine.execute concatenation
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: engine.execute() called with concatenated SQL and user input allows SQL injection.
+  fix: Use bound parameters with engine.execute instead of concatenating user input.
+  langs:
+  - python
+  pattern: engine\\.execute\\s*\\(.*\\+
+- id: SAST-PY-SQL-008
+  title: SQL Injection via Django connection.execute concatenation
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: Django connection.execute() with concatenated SQL and user input allows SQL
+    injection.
+  fix: Use parameterized queries instead of string concatenation.
+  langs:
+  - python
+  pattern: connection\\.execute\\s*\\(.*\\+
+- id: SAST-PY-SQL-009
+  title: SQL Injection via cursor.executemany concatenation
+  sev: CRITICAL
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: cursor.executemany() using concatenated SQL and user input can be exploited
+    for SQL injection.
+  fix: Use parameter placeholders in executemany rather than concatenating values.
+  langs:
+  - python
+  pattern: cursor\\.executemany\\s*\\(.*\\+
+- id: SAST-PY-CMD-002
+  title: Command Injection via os.popen concatenation
+  sev: CRITICAL
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: os.popen() invoked with a string built via concatenation of user input allows
+    command injection.
+  fix: Use subprocess with argument list and avoid shell parsing of user input.
+  langs:
+  - python
+  pattern: os\\.popen\\s*\\(.*\\+
+- id: SAST-PY-CMD-003
+  title: Command Injection via pty.spawn from user input
+  sev: CRITICAL
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: pty.spawn() using user controlled arguments can execute arbitrary commands.
+  fix: Avoid using pty.spawn with untrusted input; validate or hardcode the command.
+  langs:
+  - python
+  pattern: pty\\.spawn\\s*\\(
+- id: SAST-PY-CMD-004
+  title: Command Injection via fabric run/local/sudo
+  sev: CRITICAL
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: Fabric run/local/sudo with user input can lead to remote command execution.
+  fix: Avoid passing raw user input into fabric commands; sanitize and whitelist commands.
+  langs:
+  - python
+  pattern: fabric\\.(run|local|sudo)\\s*\\(
+- id: SAST-PY-CMD-005
+  title: Command Injection via Paramiko exec_command
+  sev: HIGH
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: Paramiko exec_command with user-controlled command string can execute arbitrary
+    code on remote hosts.
+  fix: Avoid executing arbitrary shell commands; restrict to fixed commands or safe
+    argument lists.
+  langs:
+  - python
+  pattern: paramiko.*exec_command\\s*\\(
+- id: SAST-PY-CMD-006
+  title: Command Injection via subprocess.Popen(shell=True)
+  sev: CRITICAL
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: subprocess.Popen with shell=True and user input allows command injection.
+  fix: Avoid shell=True and pass a list of arguments; never pass unsanitized user
+    input to the shell.
+  langs:
+  - python
+  pattern: Popen\\s*\\(.*shell\\s*=\\s*True
+- id: SAST-PY-CMD-007
+  title: Command Injection via subprocess.run(shell=True)
+  sev: CRITICAL
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: subprocess.run with shell=True and user input allows command injection.
+  fix: Avoid shell=True; pass args as a list and avoid passing untrusted data to the
+    shell.
+  langs:
+  - python
+  pattern: subprocess\\.run\\s*\\(.*shell\\s*=\\s*True
+- id: SAST-PY-CMD-008
+  title: Command Injection via commands.getoutput
+  sev: CRITICAL
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: The deprecated commands.getoutput API executes a shell command built from
+    a string and can be exploited.
+  fix: Use subprocess with argument lists and avoid shell=True; remove use of commands
+    module.
+  langs:
+  - python
+  pattern: commands\\.getoutput\\s*\\(
+- id: SAST-PY-CMD-009
+  title: Command Injection via commands.getstatusoutput
+  sev: CRITICAL
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: commands.getstatusoutput executes a shell command string and may be controlled
+    by user input.
+  fix: Use subprocess APIs with explicit argument lists, not shell command strings.
+  langs:
+  - python
+  pattern: commands\\.getstatusoutput\\s*\\(
+- id: SAST-PY-PATH-002
+  title: Unvalidated path in send_file
+  sev: HIGH
+  cwe: CWE-22
+  owasp: A01:2021-Broken Access Control
+  desc: Flask send_file() called with a path derived from the request can allow path
+    traversal.
+  fix: Validate and normalize file paths and restrict to a safe base directory before
+    calling send_file.
+  langs:
+  - python
+  pattern: send_file\\s*\\(.*request\\.
+- id: SAST-PY-PATH-003
+  title: Unvalidated path in FileResponse
+  sev: HIGH
+  cwe: CWE-22
+  owasp: A01:2021-Broken Access Control
+  desc: Returning FileResponse with a user-influenced path may allow local file disclosure.
+  fix: Use safe, normalized paths and restrict to whitelisted directories.
+  langs:
+  - python
+  pattern: FileResponse\\s*\\(.*request\\.
+- id: SAST-PY-PATH-004
+  title: Zip slip via shutil.copy/move
+  sev: HIGH
+  cwe: CWE-22
+  owasp: A01:2021-Broken Access Control
+  desc: shutil.copy/move using a path from the request without validation can enable
+    path traversal.
+  fix: Normalize and validate paths and avoid copying files outside the intended directory
+    tree.
+  langs:
+  - python
+  pattern: shutil\\.(copy|move)\\s*\\(.*request\\.
+- id: SAST-PY-PATH-005
+  title: Zip Slip in tarfile.extractall
+  sev: HIGH
+  cwe: CWE-22
+  owasp: A01:2021-Broken Access Control
+  desc: Using tarfile.extractall without validating member paths can overwrite arbitrary
+    files (zip slip).
+  fix: Validate member names before extraction and prevent paths that escape the target
+    directory.
+  langs:
+  - python
+  pattern: tarfile.*extractall\\s*\\(
+- id: SAST-PY-PATH-006
+  title: Zip Slip in zipfile.extractall
+  sev: HIGH
+  cwe: CWE-22
+  owasp: A01:2021-Broken Access Control
+  desc: Using zipfile.extractall without validating filenames can allow writing outside
+    the target directory.
+  fix: Inspect ZipInfo filenames and reject entries with .. or absolute paths before
+    extraction.
+  langs:
+  - python
+  pattern: zipfile.*extractall\\s*\\(
+- id: SAST-PY-PATH-007
+  title: Path traversal via pathlib.Path / operator
+  sev: HIGH
+  cwe: CWE-22
+  owasp: A01:2021-Broken Access Control
+  desc: Building a path using Path(base) / user-controlled value can allow directory
+    traversal if not checked.
+  fix: Normalize and check that the resulting path stays under the intended base directory.
+  langs:
+  - python
+  pattern: Path\\s*\\(.*\\)\\s*/\\s*\\w.*request\\.
+- id: SAST-PY-CRYPTO-006
+  title: Use of RC4 (ARC4) cipher
+  sev: HIGH
+  cwe: CWE-327
+  owasp: A02:2021-Cryptographic Failures
+  desc: ARC4/RC4 is a broken stream cipher and must not be used for security-sensitive
+    data.
+  fix: Use modern ciphers such as AES-GCM provided by a well-reviewed crypto library.
+  langs:
+  - python
+  pattern: ARC4\\.new\\s*\\(
+- id: SAST-PY-CRYPTO-007
+  title: Use of DES cipher
+  sev: HIGH
+  cwe: CWE-327
+  owasp: A02:2021-Cryptographic Failures
+  desc: DES is a weak block cipher with too small a key size and is considered broken.
+  fix: Replace DES with a modern cipher (AES-GCM or ChaCha20-Poly1305).
+  langs:
+  - python
+  pattern: DES\\.new\\s*\\(
+- id: SAST-PY-CRYPTO-008
+  title: Low bcrypt work factor
+  sev: MEDIUM
+  cwe: CWE-916
+  owasp: A02:2021-Cryptographic Failures
+  desc: bcrypt.gensalt() with a cost below 10 is considered too weak against brute
+    force.
+  fix: Use a higher cost factor (e.g. 12 or more) according to current recommendations.
+  langs:
+  - python
+  pattern: bcrypt\\.gensalt\\s*\\(\\s*[1-9]\\s*\\)
+- id: SAST-PY-CRYPTO-009
+  title: Low PBKDF2 iteration count
+  sev: MEDIUM
+  cwe: CWE-916
+  owasp: A02:2021-Cryptographic Failures
+  desc: pbkdf2_hmac with iteration counts below ~100k is weak against password guessing.
+  fix: Increase the iteration count according to current best practices (e.g. >= 100,000).
+  langs:
+  - python
+  pattern: pbkdf2_hmac.*[,\\s]+\\d{1,4}\\s*[,)]
+- id: SAST-PY-CRYPTO-010
+  title: Weak RSA key length
+  sev: HIGH
+  cwe: CWE-326
+  owasp: A02:2021-Cryptographic Failures
+  desc: Generating RSA keys with size < 2048 bits is considered insecure.
+  fix: Use at least 2048-bit RSA keys or stronger algorithms (e.g. ECDSA with modern
+    curves).
+  langs:
+  - python
+  pattern: RSA\\.generate\\s*\\(\\s*(?:512|768|1024)
+- id: SAST-PY-CRYPTO-011
+  title: SHA1 used for passwords or secrets
+  sev: HIGH
+  cwe: CWE-327
+  owasp: A02:2021-Cryptographic Failures
+  desc: SHA1 is a weak hash function unsuitable for passwords or authentication secrets.
+  fix: Use a password hashing algorithm such as bcrypt, scrypt, Argon2, or PBKDF2
+    with a strong hash.
+  langs:
+  - python
+  pattern: hashlib\\.sha1\\s*\\(.*(?:pass|pwd|secret)
+- id: SAST-PY-CRYPTO-012
+  title: Hardcoded Fernet key
+  sev: CRITICAL
+  cwe: CWE-321
+  owasp: A02:2021-Cryptographic Failures
+  desc: A hardcoded Fernet encryption key embedded in source code can be easily stolen.
+  fix: Store keys in a secure secrets manager or environment variable, not in source
+    code.
+  langs:
+  - python
+  pattern: Fernet\\s*\\(\\s*b?[\"'][^\"']{32}[\"']
+- id: SAST-PY-CRYPTO-013
+  title: SSL certificate verification disabled
+  sev: HIGH
+  cwe: CWE-295
+  owasp: A02:2021-Cryptographic Failures
+  desc: Using verify=False on SSL/TLS requests disables certificate validation and
+    enables MITM attacks.
+  fix: Avoid verify=False; configure trust stores correctly and validate certificates.
+  langs:
+  - python
+  pattern: verify\\s*=\\s*False
+- id: SAST-PY-AUTH-001
+  title: Password compared with ==
+  sev: HIGH
+  cwe: CWE-208
+  owasp: A07:2021-Identification and Authentication Failures
+  desc: Comparing passwords with == can leak timing differences and is not constant-time.
+  fix: Use hmac.compare_digest or a constant-time comparison function for secrets.
+  langs:
+  - python
+  pattern: password\\s*==\\s*\\w
+- id: SAST-PY-AUTH-002
+  title: Admin check from cookie value
+  sev: HIGH
+  cwe: CWE-565
+  owasp: A07:2021-Identification and Authentication Failures
+  desc: Authorization decisions based solely on a cookie can be forged by attackers.
+  fix: Use signed or server-side session state instead of trusting raw cookie values.
+  langs:
+  - python
+  pattern: request\\.cookies\\.get\\s*\\(.*admin
+- id: SAST-PY-AUTH-003
+  title: Session value set directly from request
+  sev: CRITICAL
+  cwe: CWE-613
+  owasp: A01:2021-Broken Access Control
+  desc: Copying values from the request directly into the session may allow privilege
+    escalation.
+  fix: Only set session values based on trusted server-side checks, not raw request
+    data.
+  langs:
+  - python
+  pattern: session\\[.+\\]\\s*=\\s*request\\.
+- id: SAST-PY-AUTH-004
+  title: CSRF globally disabled
+  sev: HIGH
+  cwe: CWE-352
+  owasp: A01:2021-Broken Access Control
+  desc: Global CSRF protection disabled, exposing POST endpoints to cross-site request
+    forgery attacks.
+  fix: Keep CSRF protection enabled and only exempt specific safe endpoints if required.
+  langs:
+  - python
+  pattern: CSRF_ENABLED\\s*=\\s*False
+- id: SAST-PY-AUTH-005
+  title: SESSION_COOKIE_SECURE disabled
+  sev: MEDIUM
+  cwe: CWE-614
+  owasp: A02:2021-Cryptographic Failures
+  desc: Session cookies without the Secure flag may be sent over HTTP and stolen.
+  fix: Enable SESSION_COOKIE_SECURE in production environments.
+  langs:
+  - python
+  pattern: SESSION_COOKIE_SECURE\\s*=\\s*False
+- id: SAST-PY-AUTH-006
+  title: CSRF cookie not marked Secure
+  sev: MEDIUM
+  cwe: CWE-614
+  owasp: A02:2021-Cryptographic Failures
+  desc: CSRF cookies without the Secure flag may be leaked over unencrypted connections.
+  fix: Set CSRF_COOKIE_SECURE = True in production.
+  langs:
+  - python
+  pattern: CSRF_COOKIE_SECURE\\s*=\\s*False
+- id: SAST-PY-AUTH-007
+  title: Cookies without HttpOnly flag
+  sev: MEDIUM
+  cwe: CWE-1004
+  owasp: A05:2021-Security Misconfiguration
+  desc: Cookies set with httponly=False can be read by JavaScript, increasing XSS
+    impact.
+  fix: Set httponly=True for session and sensitive cookies.
+  langs:
+  - python
+  pattern: set_cookie\\s*\\(.*httponly\\s*=\\s*False
+- id: SAST-PY-AUTH-008
+  title: Flask-WTF CSRF disabled
+  sev: HIGH
+  cwe: CWE-352
+  owasp: A01:2021-Broken Access Control
+  desc: WTF_CSRF_ENABLED = False disables Flask-WTF CSRF protection across the app.
+  fix: Enable CSRF protection and only exempt specific safe endpoints when necessary.
+  langs:
+  - python
+  pattern: WTF_CSRF_ENABLED\\s*=\\s*False
+- id: SAST-PY-DJ-001
+  title: Hardcoded database password in Django settings
+  sev: CRITICAL
+  cwe: CWE-798
+  owasp: A02:2021-Cryptographic Failures
+  desc: DATABASES configuration contains a hardcoded password value.
+  fix: Load database credentials from environment variables or secrets manager instead
+    of source code.
+  langs:
+  - python
+  pattern: DATABASES.*PASSWORD.*[\"'][^\"']{4}
+- id: SAST-PY-DJ-002
+  title: SECURE_SSL_REDIRECT disabled
+  sev: MEDIUM
+  cwe: CWE-319
+  owasp: A02:2021-Cryptographic Failures
+  desc: SECURE_SSL_REDIRECT = False allows HTTP access in production.
+  fix: Set SECURE_SSL_REDIRECT = True in production deployments.
+  langs:
+  - python
+  pattern: SECURE_SSL_REDIRECT\\s*=\\s*False
+- id: SAST-PY-DJ-003
+  title: HSTS disabled
+  sev: MEDIUM
+  cwe: CWE-319
+  owasp: A02:2021-Cryptographic Failures
+  desc: SECURE_HSTS_SECONDS = 0 disables HTTP Strict Transport Security.
+  fix: Set SECURE_HSTS_SECONDS to a positive value and enable HSTS preloading where
+    appropriate.
+  langs:
+  - python
+  pattern: SECURE_HSTS_SECONDS\\s*=\\s*0
+- id: SAST-PY-DJ-004
+  title: Permissive X_FRAME_OPTIONS
+  sev: MEDIUM
+  cwe: CWE-1021
+  owasp: A05:2021-Security Misconfiguration
+  desc: X_FRAME_OPTIONS set to ALLOW* may allow clickjacking attacks.
+  fix: Use X_FRAME_OPTIONS = 'DENY' or 'SAMEORIGIN' unless framing is explicitly required.
+  langs:
+  - python
+  pattern: X_FRAME_OPTIONS\\s*=\\s*[\"']ALLOW
+- id: SAST-PY-DJ-005
+  title: Content type sniffing protection disabled
+  sev: LOW
+  cwe: CWE-16
+  owasp: A05:2021-Security Misconfiguration
+  desc: 'SECURE_CONTENT_TYPE_NOSNIFF = False disables X-Content-Type-Options: nosniff.'
+  fix: Enable SECURE_CONTENT_TYPE_NOSNIFF to prevent MIME sniffing.
+  langs:
+  - python
+  pattern: SECURE_CONTENT_TYPE_NOSNIFF\\s*=\\s*False
+- id: SAST-PY-DJ-006
+  title: Django session cookie not HttpOnly
+  sev: MEDIUM
+  cwe: CWE-1004
+  owasp: A05:2021-Security Misconfiguration
+  desc: SESSION_COOKIE_HTTPONLY = False allows JavaScript access to session cookies.
+  fix: Set SESSION_COOKIE_HTTPONLY = True in production.
+  langs:
+  - python
+  pattern: SESSION_COOKIE_HTTPONLY\\s*=\\s*False
+- id: SAST-PY-DJ-007
+  title: Django DEFAULT_AUTO_FIELD BigAutoField (informational)
+  sev: INFO
+  cwe: null
+  owasp: null
+  desc: DEFAULT_AUTO_FIELD configuration detected (informational).
+  fix: Ensure migrations are generated correctly when changing DEFAULT_AUTO_FIELD.
+  langs:
+  - python
+  pattern: DEFAULT_AUTO_FIELD\\s*=.*BigAutoField
+- id: SAST-PY-DJ-008
+  title: Django CORS allow all origins
+  sev: MEDIUM
+  cwe: CWE-942
+  owasp: A05:2021-Security Misconfiguration
+  desc: CORS_ORIGIN_ALLOW_ALL = True allows any origin to access the API.
+  fix: Restrict CORS origins to trusted domains using CORS_ALLOWED_ORIGINS.
+  langs:
+  - python
+  pattern: CORS_ORIGIN_ALLOW_ALL\\s*=\\s*True
+- id: SAST-PY-SSRF-002
+  title: SSRF via urllib.request.urlopen with request data
+  sev: HIGH
+  cwe: CWE-918
+  owasp: A10:2021-Server-Side Request Forgery (SSRF)
+  desc: urllib.request.urlopen invoked with a URL derived from the request can be
+    used for SSRF.
+  fix: Validate and whitelist remote URLs or route such requests through a safe proxy.
+  langs:
+  - python
+  pattern: urllib\\.request\\.urlopen\\s*\\(.*request\\.
+- id: SAST-PY-SSRF-003
+  title: SSRF via httpx.get with request data
+  sev: HIGH
+  cwe: CWE-918
+  owasp: A10:2021-Server-Side Request Forgery (SSRF)
+  desc: httpx.get() with user-influenced URLs can be abused for SSRF.
+  fix: Validate URLs against a whitelist or use allowlisted hosts only.
+  langs:
+  - python
+  pattern: httpx\\.get\\s*\\(.*request\\.
+- id: SAST-PY-SSRF-004
+  title: SSRF via aiohttp get with request data
+  sev: HIGH
+  cwe: CWE-918
+  owasp: A10:2021-Server-Side Request Forgery (SSRF)
+  desc: aiohttp client .get() calls with request-derived URLs can perform SSRF.
+  fix: Normalize and validate outgoing URLs before allowing requests.
+  langs:
+  - python
+  pattern: aiohttp.*get\\s*\\(.*request\\.
+- id: SAST-PY-SSRF-005
+  title: SSRF via urllib urlopen concatenation
+  sev: HIGH
+  cwe: CWE-918
+  owasp: A10:2021-Server-Side Request Forgery (SSRF)
+  desc: Building a URL by concatenating user input then passing to urlopen can be
+    exploited for SSRF.
+  fix: Use strict validation of URLs and avoid concatenating raw user input.
+  langs:
+  - python
+  pattern: urllib\\.request\\.urlopen\\s*\\(.*\\+
+- id: SAST-PY-SSTI-002
+  title: Server-Side Template Injection via Jinja2 Template()
+  sev: CRITICAL
+  cwe: CWE-1336
+  owasp: A03:2021-Injection
+  desc: Jinja2 Template() instantiated with user-controlled template string can lead
+    to RCE.
+  fix: Do not render untrusted template strings; only use trusted templates.
+  langs:
+  - python
+  pattern: Template\\s*\\(.*request\\.
+- id: SAST-PY-SSTI-003
+  title: Jinja2 autoescape disabled
+  sev: HIGH
+  cwe: CWE-116
+  owasp: A03:2021-Injection
+  desc: Creating a Jinja2 Environment with autoescape=False disables HTML escaping
+    and increases XSS/SSTI risk.
+  fix: Leave autoescape enabled or very carefully restrict where it is disabled.
+  langs:
+  - python
+  pattern: Environment\\s*\\(.*autoescape\\s*=\\s*False
+- id: SAST-PY-SSTI-004
+  title: Potential template injection via string.Template
+  sev: MEDIUM
+  cwe: CWE-1336
+  owasp: A03:2021-Injection
+  desc: string.Template constructed from user input may be abused for simple injection
+    attacks.
+  fix: Avoid using untrusted strings as templates or limit allowed placeholders.
+  langs:
+  - python
+  pattern: string\\.Template\\s*\\(.*request\\.
+- id: SAST-PY-SSTI-005
+  title: SSTI via Mako Template(user-controlled)
+  sev: CRITICAL
+  cwe: CWE-1336
+  owasp: A03:2021-Injection
+  desc: Using Mako Template() with a template string from the request can lead to
+    code execution.
+  fix: Only render trusted templates; never pass raw user input into Template().
+  langs:
+  - python
+  pattern: Mako.*Template\\s*\\(.*request\\.
+- id: SAST-PY-LOG-001
+  title: Credentials in logs
+  sev: MEDIUM
+  cwe: CWE-532
+  owasp: A09:2021-Security Logging and Monitoring Failures
+  desc: Logging statements that include passwords, secrets, or tokens may leak sensitive
+    data.
+  fix: Avoid logging sensitive values or redact them before logging.
+  langs:
+  - python
+  pattern: log(?:ging|ger)\\.\\w+\\s*\\(.*(?:password|passwd|secret|token)
+- id: SAST-PY-LOG-002
+  title: Printing credentials to stdout
+  sev: MEDIUM
+  cwe: CWE-532
+  owasp: A09:2021-Security Logging and Monitoring Failures
+  desc: Using print() with password/secret/token values may expose them in logs or
+    consoles.
+  fix: Remove debug prints of secrets or mask them.
+  langs:
+  - python
+  pattern: print\\s*\\(.*(?:password|secret|token)\\s*=
+- id: SAST-PY-LOG-003
+  title: Traceback printed to response or log
+  sev: LOW
+  cwe: CWE-209
+  owasp: A09:2021-Security Logging and Monitoring Failures
+  desc: traceback.print_exc() without proper handling can expose internal stack traces.
+  fix: Log errors securely and avoid displaying stack traces to end users.
+  langs:
+  - python
+  pattern: traceback\\.print_exc\\s*\\(\\s*\\)
+- id: SAST-PY-LOG-004
+  title: Returning exception string to client
+  sev: LOW
+  cwe: CWE-209
+  owasp: A09:2021-Security Logging and Monitoring Failures
+  desc: Returning str(e) directly in HTTP responses reveals internal error messages.
+  fix: Return generic error messages to clients and log detailed errors on the server.
+  langs:
+  - python
+  pattern: return\\s+str\\s*\\(\\s*e\\s*\\)
+- id: SAST-PY-LOG-005
+  title: Returning full traceback to client
+  sev: MEDIUM
+  cwe: CWE-209
+  owasp: A09:2021-Security Logging and Monitoring Failures
+  desc: Returning traceback.format_exc() in a response exposes internal stack trace
+    details.
+  fix: Do not send stack traces to clients; log them on the server instead.
+  langs:
+  - python
+  pattern: return\\s+traceback\\.format_exc
+- id: SAST-PY-XXE-001
+  title: Potential XXE via lxml parse()
+  sev: HIGH
+  cwe: CWE-611
+  owasp: A05:2021-Security Misconfiguration
+  desc: Using lxml.parse on untrusted XML without disabling external entities allows
+    XXE.
+  fix: Disable external entity resolution or use defusedxml/lxml safeguards.
+  langs:
+  - python
+  pattern: lxml.*parse\\s*\\(.*request\\.
+- id: SAST-PY-XXE-002
+  title: Potential XXE via xml.etree.ElementTree.parse()
+  sev: MEDIUM
+  cwe: CWE-611
+  owasp: A05:2021-Security Misconfiguration
+  desc: ElementTree.parse() on untrusted XML without hardening may be vulnerable to
+    XXE.
+  fix: Use defusedxml or configure parsers to disallow external entities.
+  langs:
+  - python
+  pattern: ElementTree\\.parse\\s*\\(.*request\\.
+- id: SAST-PY-XXE-003
+  title: Potential XXE via minidom.parseString()
+  sev: HIGH
+  cwe: CWE-611
+  owasp: A05:2021-Security Misconfiguration
+  desc: minidom.parseString() with user controlled XML may allow XXE.
+  fix: Avoid using minidom on untrusted XML; use defusedxml or hardened parsing.
+  langs:
+  - python
+  pattern: minidom.*parseString\\s*\\(.*request\\.
+- id: SAST-PY-RACE-001
+  title: TOCTOU file check and open
+  sev: MEDIUM
+  cwe: CWE-367
+  owasp: A05:2021-Security Misconfiguration
+  desc: Checking os.path.exists and then opening the same path can be subject to TOCTOU
+    race conditions.
+  fix: Use atomic file operations or open the file first and then perform checks on
+    the descriptor.
+  langs:
+  - python
+  pattern: os\\.path\\.exists.*\\n.*open\\s*\\(
+- id: SAST-PY-RACE-002
+  title: Insecure use of tempfile.mktemp()
+  sev: MEDIUM
+  cwe: CWE-377
+  owasp: A05:2021-Security Misconfiguration
+  desc: tempfile.mktemp() is insecure and can lead to race conditions and file overwrite
+    attacks.
+  fix: Use NamedTemporaryFile or mkstemp instead of mktemp().
+  langs:
+  - python
+  pattern: tempfile\\.mktemp\\s*\\(
+- id: SAST-PY-RACE-003
+  title: Global variable access in threading context
+  sev: LOW
+  cwe: CWE-366
+  owasp: A05:2021-Security Misconfiguration
+  desc: Using global variables in threaded code without proper synchronization can
+    cause race conditions.
+  fix: Protect shared data with locks or use thread-safe data structures.
+  langs:
+  - python
+  pattern: threading.*global\\s+\\w
+- id: SAST-PY-SQL-002
+  sev: CRITICAL
+  title: SQL via % formatting
+  cwe: CWE-89
+  owasp: A03:2021
+  desc: SQL query built with % operator
+  fix: Use cursor.execute(sql,(param,))
+  langs:
+  - python
+  pattern: execute\s*\(.*%\s*[\(\w]
+  neg: execute\s*\(\s*[\"'][^\"']*%s
+- id: SAST-PY-SQL-003
+  sev: CRITICAL
+  title: SQL via .format()
+  cwe: CWE-89
+  owasp: A03:2021
+  desc: SQL built with .format()
+  fix: Use parameterized queries
+  langs:
+  - python
+  pattern: execute\s*\(.*\.format\s*\(
+  neg: ''
+- id: SAST-PY-SQL-004
+  sev: CRITICAL
+  title: SQLAlchemy text() injection
+  cwe: CWE-89
+  owasp: A03:2021
+  desc: Raw SQL via text() with f-string
+  fix: Use text().bindparams()
+  langs:
+  - python
+  pattern: text\s*\(\s*[fF][\"']|text\s*\(.*\+
+  neg: ''
+- id: SAST-PY-SQL-005
+  sev: CRITICAL
+  title: Django ORM raw() injection
+  cwe: CWE-89
+  owasp: A03:2021
+  desc: Model.objects.raw() with concat
+  fix: Use raw('SELECT WHERE id=%s',[id])
+  langs:
+  - python
+  pattern: \.raw\s*\(\s*[fF][\"']|\.raw\s*\(.*\+
+  neg: ''
+- id: SAST-PY-SQL-006
+  sev: CRITICAL
+  title: Django extra() injection
+  cwe: CWE-89
+  owasp: A03:2021
+  desc: QuerySet.extra(where=[...+user])
+  fix: Use params argument
+  langs:
+  - python
+  pattern: \.extra\s*\(.*where.*\+
+  neg: ''
+- id: SAST-PY-SQL-007
+  sev: CRITICAL
+  title: engine.execute injection
+  cwe: CWE-89
+  owasp: A03:2021
+  desc: engine.execute() with concat
+  fix: Use session.execute(text(sql),{'p':val})
+  langs:
+  - python
+  pattern: engine\.execute\s*\(.*\+
+  neg: ''
+- id: SAST-PY-SQL-008
+  sev: CRITICAL
+  title: psycopg2 mogrify injection
+  cwe: CWE-89
+  owasp: A03:2021
+  desc: cursor.mogrify with concat
+  fix: Use %s placeholders
+  langs:
+  - python
+  pattern: mogrify\s*\(.*\+
+  neg: ''
+- id: SAST-PY-SQL-009
+  sev: CRITICAL
+  title: Peewee SQL injection
+  cwe: CWE-89
+  owasp: A03:2021
+  desc: Peewee SQL() with user input
+  fix: Use Peewee parameterized expressions
+  langs:
+  - python
+  pattern: SQL\s*\(\s*[fF][\"']|SQL\s*\(.*\+
+  neg: ''
+- id: SAST-PY-CMD-002
+  sev: CRITICAL
+  title: os.popen injection
+  cwe: CWE-78
+  owasp: A03:2021
+  desc: os.popen with user input
+  fix: Use subprocess with list args and shell=False
+  langs:
+  - python
+  pattern: os\.popen\s*\(.*(?:request|args|form|params|input|argv)
+  neg: ''
+- id: SAST-PY-CMD-003
+  sev: CRITICAL
+  title: subprocess shell=True with variable
+  cwe: CWE-78
+  owasp: A03:2021
+  desc: subprocess with shell=True and variable
+  fix: 'Pass command as list: subprocess.run([''cmd'',''arg1''])'
+  langs:
+  - python
+  pattern: subprocess\.(?:call|run|Popen|check_output)\s*\([^)]*shell\s*=\s*True
+  neg: subprocess\.[a-z]+\s*\(\s*\[
+- id: SAST-PY-CMD-004
+  sev: CRITICAL
+  title: pty.spawn injection
+  cwe: CWE-78
+  owasp: A03:2021
+  desc: pty.spawn with user input
+  fix: Never pass user input to pty.spawn
+  langs:
+  - python
+  pattern: pty\.spawn\s*\(.*(?:request|args|form|params)
+  neg: ''
+- id: SAST-PY-CMD-005
+  sev: CRITICAL
+  title: commands.getoutput injection
+  cwe: CWE-78
+  owasp: A03:2021
+  desc: Legacy commands module with user input
+  fix: Use subprocess with list args
+  langs:
+  - python
+  pattern: commands\.get(?:output|status|statoutput)\s*\(
+  neg: ''
+- id: SAST-PY-CMD-006
+  sev: HIGH
+  title: Paramiko exec_command injection
+  cwe: CWE-78
+  owasp: A03:2021
+  desc: SSH exec_command with user input
+  fix: Validate and whitelist commands
+  langs:
+  - python
+  pattern: exec_command\s*\(.*(?:request|args|form|params|user|input)
+  neg: ''
+- id: SAST-PY-CMD-007
+  sev: CRITICAL
+  title: fabric run injection
+  cwe: CWE-78
+  owasp: A03:2021
+  desc: fabric.run with user input
+  fix: Never pass user input to fabric commands
+  langs:
+  - python
+  pattern: (?:fabric\.)?(?:run|local|sudo)\s*\(.*(?:request|args|form|params)
+  neg: ''
+- id: SAST-PY-CMD-008
+  sev: CRITICAL
+  title: invoke run injection
+  cwe: CWE-78
+  owasp: A03:2021
+  desc: invoke.run with user input
+  fix: Build command from allowlisted values
+  langs:
+  - python
+  pattern: ctx\.run\s*\(.*\+|invoke\.run\s*\(.*\+
+  neg: ''
+- id: SAST-PY-CMD-009
+  sev: HIGH
+  title: Celery shell task injection
+  cwe: CWE-78
+  owasp: A03:2021
+  desc: Celery task executing shell from user data
+  fix: Never pass user input to shell-executing tasks
+  langs:
+  - python
+  pattern: '@app\.task[^@]*os\.system|@app\.task[^@]*subprocess'
+  neg: ''
+- id: SAST-PY-PATH-002
+  sev: HIGH
+  title: pathlib traversal
+  cwe: CWE-22
+  owasp: A01:2021
+  desc: Path() with user input
+  fix: Resolve and assert path.startswith(base)
+  langs:
+  - python
+  pattern: Path\s*\(.*(?:request|args|form|params|argv)
+  neg: ''
+- id: SAST-PY-PATH-003
+  sev: HIGH
+  title: os.path.join traversal
+  cwe: CWE-22
+  owasp: A01:2021
+  desc: os.path.join with user input
+  fix: Use os.path.realpath() and verify prefix
+  langs:
+  - python
+  pattern: os\.path\.join\s*\(.*(?:request|args|form|params)
+  neg: ''
+- id: SAST-PY-PATH-004
+  sev: HIGH
+  title: Flask send_file traversal
+  cwe: CWE-22
+  owasp: A01:2021
+  desc: send_file with user-controlled path
+  fix: Use safe_join() from werkzeug
+  langs:
+  - python
+  pattern: send_file\s*\(.*(?:request|args|form|params)
+  neg: ''
+- id: SAST-PY-PATH-005
+  sev: HIGH
+  title: tarfile zip slip
+  cwe: CWE-22
+  owasp: A01:2021
+  desc: tarfile.extractall allows zip slip
+  fix: 'Filter members: check for .. in each name'
+  langs:
+  - python
+  pattern: \.extractall\s*\(
+  neg: ''
+- id: SAST-PY-PATH-006
+  sev: HIGH
+  title: zipfile traversal
+  cwe: CWE-22
+  owasp: A01:2021
+  desc: zipfile without path validation
+  fix: Validate each ZipInfo.filename for traversal
+  langs:
+  - python
+  pattern: \.extract\s*\(.*ZipFile|ZipFile.*\.extract
+  neg: ''
+- id: SAST-PY-PATH-007
+  sev: HIGH
+  title: shutil with user path
+  cwe: CWE-22
+  owasp: A01:2021
+  desc: shutil.copy/move with user dest
+  fix: Validate destination against allowed dirs
+  langs:
+  - python
+  pattern: shutil\.(?:copy|move|copyfile)\s*\(.*(?:request|args|form|params)
+  neg: ''
+- id: SAST-PY-DESER-003
+  sev: CRITICAL
+  title: marshal.loads
+  cwe: CWE-502
+  owasp: A08:2021
+  desc: marshal.loads on untrusted data = RCE
+  fix: Never deserialize untrusted data with marshal
+  langs:
+  - python
+  pattern: marshal\.loads\s*\(
+  neg: ''
+- id: SAST-PY-DESER-004
+  sev: CRITICAL
+  title: jsonpickle.decode
+  cwe: CWE-502
+  owasp: A08:2021
+  desc: jsonpickle executes Python objects from JSON
+  fix: Use json.loads() instead
+  langs:
+  - python
+  pattern: jsonpickle\.decode\s*\(
+  neg: ''
+- id: SAST-PY-DESER-005
+  sev: CRITICAL
+  title: dill.loads
+  cwe: CWE-502
+  owasp: A08:2021
+  desc: dill.loads executes arbitrary Python from bytes
+  fix: Never deserialize untrusted data with dill
+  langs:
+  - python
+  pattern: dill\.loads\s*\(
+  neg: ''
+- id: SAST-PY-DESER-006
+  sev: HIGH
+  title: shelve with user path
+  cwe: CWE-502
+  owasp: A08:2021
+  desc: shelve uses pickle internally — user path risk
+  fix: Never open shelve from untrusted paths
+  langs:
+  - python
+  pattern: shelve\.open\s*\(.*(?:request|args|form|params)
+  neg: ''
+- id: SAST-PY-DESER-007
+  sev: CRITICAL
+  title: pickle.load from user file
+  cwe: CWE-502
+  owasp: A08:2021
+  desc: pickle.load on user-provided file handle
+  fix: Never load pickle from untrusted sources
+  langs:
+  - python
+  pattern: pickle\.load\s*\((?!.*b[\"'])
+  neg: ''
+- id: SAST-PY-CRYPTO-006
+  sev: HIGH
+  title: RC4 cipher
+  cwe: CWE-327
+  owasp: A02:2021
+  desc: RC4 is a broken stream cipher
+  fix: Use AES-GCM or ChaCha20-Poly1305
+  langs:
+  - python
+  pattern: ARC4\.new|RC4\.new
+  neg: ''
+- id: SAST-PY-CRYPTO-007
+  sev: HIGH
+  title: DES cipher
+  cwe: CWE-327
+  owasp: A02:2021
+  desc: DES/3DES are broken
+  fix: Use AES-256-GCM
+  langs:
+  - python
+  pattern: DES\.new|DES3\.new
+  neg: ''
+- id: SAST-PY-CRYPTO-008
+  sev: HIGH
+  title: RSA key too small
+  cwe: CWE-326
+  owasp: A02:2021
+  desc: RSA keys below 2048 bits
+  fix: Use RSA.generate(2048) minimum
+  langs:
+  - python
+  pattern: RSA\.generate\s*\(\s*(?:512|768|1024)\s*\)
+  neg: ''
+- id: SAST-PY-CRYPTO-009
+  sev: HIGH
+  title: SHA1 for passwords
+  cwe: CWE-328
+  owasp: A02:2021
+  desc: SHA1 is broken for password hashing
+  fix: Use bcrypt, scrypt, or argon2
+  langs:
+  - python
+  pattern: hashlib\.sha1\s*\(.*(?:password|passwd|pwd|secret)
+  neg: ''
+- id: SAST-PY-CRYPTO-010
+  sev: MEDIUM
+  title: bcrypt low cost factor
+  cwe: CWE-916
+  owasp: A02:2021
+  desc: bcrypt cost below 10 is too fast
+  fix: Use bcrypt.gensalt(rounds=12) minimum
+  langs:
+  - python
+  pattern: bcrypt\.gensalt\s*\(\s*(?:1|2|3|4|5|6|7|8|9)\s*\)
+  neg: ''
+- id: SAST-PY-CRYPTO-011
+  sev: MEDIUM
+  title: PBKDF2 weak iterations
+  cwe: CWE-916
+  owasp: A02:2021
+  desc: PBKDF2 with fewer than 100,000 iterations
+  fix: Use at least 100,000 iterations
+  langs:
+  - python
+  pattern: pbkdf2_hmac\s*\(.*,\s*[0-9]{1,4}\s*\)
+  neg: ''
+- id: SAST-PY-CRYPTO-012
+  sev: HIGH
+  title: AES ECB mode
+  cwe: CWE-327
+  owasp: A02:2021
+  desc: AES-ECB reveals patterns
+  fix: Use AES-GCM
+  langs:
+  - python
+  pattern: MODE_ECB|modes\.ECB
+  neg: ''
+- id: SAST-PY-CRYPTO-013
+  sev: CRITICAL
+  title: Hardcoded encryption key
+  cwe: CWE-321
+  owasp: A02:2021
+  desc: Encryption key hardcoded in source
+  fix: Load from environment variable
+  langs:
+  - python
+  pattern: (?:Fernet|AES|ChaCha20)\s*\(\s*b[\"'][A-Za-z0-9+/=]{16,}[\"']
+  neg: ''
+- id: SAST-PY-CRYPTO-014
+  sev: HIGH
+  title: SSL verification disabled
+  cwe: CWE-295
+  owasp: A02:2021
+  desc: SSL certificate verification disabled
+  fix: Remove verify=False
+  langs:
+  - python
+  pattern: verify\s*=\s*False|CERT_NONE|check_hostname\s*=\s*False
+  neg: ''
+- id: SAST-PY-CRYPTO-015
+  sev: HIGH
+  title: Timing attack on secret compare
+  cwe: CWE-208
+  owasp: A07:2021
+  desc: Direct == on secrets leaks timing info
+  fix: Use hmac.compare_digest(a,b)
+  langs:
+  - python
+  pattern: (?:password|token|secret|hash)\s*==\s*(?:password|token|secret|key|request|user)
+  neg: hmac\.compare_digest|secrets\.compare_digest
+- id: SAST-PY-DJ-004
+  sev: CRITICAL
+  title: Django DB password hardcoded
+  cwe: CWE-798
+  owasp: A07:2021
+  desc: Database password in settings.py
+  fix: Use os.environ.get('DB_PASSWORD')
+  langs:
+  - python
+  pattern: '''PASSWORD''\s*:\s*[''\"][^''\"]{3,}[''\"]'
+  neg: os\.environ|get\(
+- id: SAST-PY-DJ-005
+  sev: MEDIUM
+  title: Django CSRF cookie not secure
+  cwe: CWE-352
+  owasp: A01:2021
+  desc: CSRF cookie sent over HTTP
+  fix: Set CSRF_COOKIE_SECURE = True
+  langs:
+  - python
+  pattern: CSRF_COOKIE_SECURE\s*=\s*False
+  neg: ''
+- id: SAST-PY-DJ-006
+  sev: MEDIUM
+  title: Django session cookie not HttpOnly
+  cwe: CWE-1004
+  owasp: A05:2021
+  desc: Session cookie accessible to JavaScript
+  fix: Set SESSION_COOKIE_HTTPONLY = True
+  langs:
+  - python
+  pattern: SESSION_COOKIE_HTTPONLY\s*=\s*False
+  neg: ''
+- id: SAST-PY-DJ-007
+  sev: MEDIUM
+  title: Django HSTS not configured
+  cwe: CWE-319
+  owasp: A05:2021
+  desc: HSTS header disabled
+  fix: Set SECURE_HSTS_SECONDS = 31536000
+  langs:
+  - python
+  pattern: SECURE_HSTS_SECONDS\s*=\s*0
+  neg: ''
+- id: SAST-PY-DJ-008
+  sev: MEDIUM
+  title: Django clickjacking protection off
+  cwe: CWE-693
+  owasp: A05:2021
+  desc: X_FRAME_OPTIONS allows framing
+  fix: Set X_FRAME_OPTIONS = 'DENY'
+  langs:
+  - python
+  pattern: X_FRAME_OPTIONS\s*=\s*['\"](?:ALLOW|SAMEORIGIN)['\"]
+  neg: ''
+- id: SAST-PY-DJ-009
+  sev: MEDIUM
+  title: Django SSL redirect disabled
+  cwe: CWE-319
+  owasp: A05:2021
+  desc: Allows HTTP in production
+  fix: Set SECURE_SSL_REDIRECT = True
+  langs:
+  - python
+  pattern: SECURE_SSL_REDIRECT\s*=\s*False
+  neg: ''
+- id: SAST-PY-DJ-010
+  sev: HIGH
+  title: Django mark_safe on variable
+  cwe: CWE-79
+  owasp: A03:2021
+  desc: mark_safe bypasses XSS protection
+  fix: Only call mark_safe on static strings
+  langs:
+  - python
+  pattern: mark_safe\s*\(\s*(?![\"'])
+  neg: ''
+- id: SAST-PY-DJ-011
+  sev: MEDIUM
+  title: Django CORS all origins
+  cwe: CWE-942
+  owasp: A05:2021
+  desc: Any domain can make requests
+  fix: Set CORS_ALLOWED_ORIGINS to specific domains
+  langs:
+  - python
+  pattern: CORS_ALLOW_ALL_ORIGINS\s*=\s*True
+  neg: ''
+- id: SAST-PY-FL-004
+  sev: HIGH
+  title: Jinja2 autoescape disabled
+  cwe: CWE-79
+  owasp: A03:2021
+  desc: autoescape=False — all vars are raw HTML
+  fix: Use Environment(autoescape=True)
+  langs:
+  - python
+  pattern: Environment\s*\(.*autoescape\s*=\s*False
+  neg: ''
+- id: SAST-PY-FL-005
+  sev: HIGH
+  title: Flask-WTF CSRF disabled
+  cwe: CWE-352
+  owasp: A01:2021
+  desc: WTF_CSRF_ENABLED=False disables CSRF globally
+  fix: Keep enabled; use @csrf.exempt selectively
+  langs:
+  - python
+  pattern: WTF_CSRF_ENABLED\s*=\s*False
+  neg: ''
+- id: SAST-PY-FL-006
+  sev: HIGH
+  title: Flask CORS wildcard
+  cwe: CWE-942
+  owasp: A05:2021
+  desc: 'Allow-Origin: * with credentials'
+  fix: Set specific allowed origins
+  langs:
+  - python
+  pattern: Access-Control-Allow-Origin.*\*
+  neg: ''
+- id: SAST-PY-FL-007
+  sev: MEDIUM
+  title: Flask session cookie not secure
+  cwe: CWE-614
+  owasp: A05:2021
+  desc: Session sent over HTTP
+  fix: Set SESSION_COOKIE_SECURE = True
+  langs:
+  - python
+  pattern: SESSION_COOKIE_SECURE\s*=\s*False
+  neg: ''
+- id: SAST-PY-FL-008
+  sev: MEDIUM
+  title: Flask permanent session no lifetime
+  cwe: CWE-613
+  owasp: A07:2021
+  desc: permanent_session_lifetime not set
+  fix: Set app.permanent_session_lifetime = timedelta(hours=1)
+  langs:
+  - python
+  pattern: session\.permanent\s*=\s*True
+  neg: permanent_session_lifetime
+- id: SAST-PY-FL-009
+  sev: HIGH
+  title: Flask open redirect
+  cwe: CWE-601
+  owasp: A01:2021
+  desc: redirect() with user URL
+  fix: Validate URL with url_parse().netloc check
+  langs:
+  - python
+  pattern: redirect\s*\(.*(?:request\.args|request\.form|request\.values)
+  neg: ''

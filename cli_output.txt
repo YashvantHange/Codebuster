@@ -1,0 +1,1745 @@
+
+Starting Codebuster 2.0.0 at 2026-03-15 23:42:59 (Normal -T3)
+Scanning 1 path target(s):
+  codebuster/test
+Initiating 3 scan module(s) at 23:42:59
+
+
+================================================================================
+SAST Scan
+================================================================================
+Scanning source code files...
+  Discovered 12 file(s) to scan
+  SAST scan completed in 1.11s - 113 finding(s) discovered
+
+
+================================================================================
+Secrets Scan
+================================================================================
+Scanning for hardcoded credentials and secrets...
+  Scanning 12 file(s) in codebuster/test
+  Scanning git history...
+  Secrets scan completed in 0.03s - 86 finding(s) in 12 file(s)
+
+
+================================================================================
+SCA Scan
+================================================================================
+Scanning dependency manifests for known vulnerabilities...
+  Scanning codebuster/test for dependency files...
+    Found 9 vulnerable dependency(ies)
+  SCA scan completed in 0.01s - 9 CVE(s) discovered
+
+Post-scan processing...
+  Deduplicating findings...
+Scan completed in 1.19s
+
+
+================================================================================
+SAST Findings
+================================================================================
+
+[CRITICAL] AWS Access Key ID pattern (SAST-0004)
+  Module: SAST | Rule: SEC004 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: HIGH
+  File: codebuster\test\main.go:25
+  Snippet:
+    JWTSecret = "goapp_jwt_secret_production_key_v1" AWSKeyID =
+    "AKIAIOSFODNN7EXAMPLE" AWSSecret = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+    StripeKey = "sk_live_goapp_stripe_key_production"
+  Description:
+    AWS Access Key ID found in code (starts with AKIA).
+  Remediation:
+    Store AWS credentials in environment variables or AWS IAM roles.
+
+[CRITICAL] eval() with user input (SAST-0010)
+  Module: SAST | Rule: CMD004 | CWE: CWE-95 | OWASP: A03:2021-Injection | Confidence: HIGH
+  File: codebuster\test\app.py:280
+  Snippet:
+    expr = request.args.get("expr", "") result = eval(expr) return
+    jsonify({"result": result})
+  Description:
+    eval() executes arbitrary Python code and is extremely dangerous with user
+    input.
+  Remediation:
+    Never use eval() with user input. Use safer alternatives like ast.literal_eval()
+    for literals only.
+
+[CRITICAL] Django SECRET_KEY hardcoded (SAST-0013)
+  Module: SAST | Rule: SEC003 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: HIGH
+  File: codebuster\test\app.py:15
+  Snippet:
+    app = Flask(__name__) app.secret_key = "flask_session_key_bankapp_v2" DB_HOST =
+    "prod-db.bankapp.internal"
+  Description:
+    Django SECRET_KEY hardcoded in settings file.
+  Remediation:
+    Store SECRET_KEY in environment variable or use django-environ.
+
+[CRITICAL] AWS Access Key ID pattern (SAST-0014)
+  Module: SAST | Rule: SEC004 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: HIGH
+  File: codebuster\test\app.py:20
+  Snippet:
+    DB_PASSWORD = "Bankapp@2024Prod!" AWS_KEY = "AKIAIOSFODNN7EXAMPLE" AWS_SECRET =
+    "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY" STRIPE_KEY =
+    "sk_live_51ABCDEFGHIJKLMNOPQRSTkeyexample"
+  Description:
+    AWS Access Key ID found in code (starts with AKIA).
+  Remediation:
+    Store AWS credentials in environment variables or AWS IAM roles.
+
+[CRITICAL] pickle.loads() with untrusted input (SAST-0019)
+  Module: SAST | Rule: DESER001 | CWE: CWE-502 | OWASP: A08:2021-Software and Data Integrity Failures | Confidence: HIGH
+  File: codebuster\test\app.py:237
+  Snippet:
+    data = request.form.get("data", "") session_obj =
+    pickle.loads(base64.b64decode(data)) return jsonify(session_obj)
+  Description:
+    pickle.loads() can execute arbitrary code when deserializing untrusted data.
+  Remediation:
+    Avoid pickle for untrusted data. Use JSON or other safe serialization formats.
+
+[CRITICAL] Command Injection via File Read (TAINT-0001)
+  Module: SAST | Rule: TAINT-COMMAND_INJECTION | CWE: CWE-78 | OWASP: A03:2021-Injection | Confidence: HIGH
+  File: codebuster\test\app.py:280
+  Snippet:
+    def calculate(): expr = request.args.get("expr", "") result = eval(expr) return
+    jsonify({"result": result})
+  Description:
+    User input from File Read (line 259) flows to Command Execution (line 280)
+    without proper sanitization.
+  Remediation:
+    Sanitize input from File Read before using in Command Execution. Use
+    parameterized queries, input validation, or sanitization functions.
+
+[CRITICAL] Command Injection via Database Query Result (TAINT-0013)
+  Module: SAST | Rule: TAINT-COMMAND_INJECTION | CWE: CWE-78 | OWASP: A03:2021-Injection | Confidence: HIGH
+  File: codebuster\test\app.py:251
+  Snippet:
+    def ping(): host = request.args.get("host", "8.8.8.8") result =
+    subprocess.check_output("ping -c 2 " + host, shell=True, text=True) return
+    f"<pre>{result}</pre>"
+  Description:
+    User input from Database Query Result (line 57) flows to Command Execution (line
+    251) without proper sanitization.
+  Remediation:
+    Sanitize input from Database Query Result before using in Command Execution. Use
+    parameterized queries, input validation, or sanitization functions.
+
+[CRITICAL] Command Injection via Database Query Result (TAINT-0014)
+  Module: SAST | Rule: TAINT-COMMAND_INJECTION | CWE: CWE-78 | OWASP: A03:2021-Injection | Confidence: HIGH
+  File: codebuster\test\app.py:258
+  Snippet:
+    def dns_lookup(): domain = request.args.get("domain", "") os.system("nslookup "
+    + domain + " > /tmp/dns_result.txt") return open("/tmp/dns_result.txt").read()
+  Description:
+    User input from Database Query Result (line 57) flows to Command Execution (line
+    258) without proper sanitization.
+  Remediation:
+    Sanitize input from Database Query Result before using in Command Execution. Use
+    parameterized queries, input validation, or sanitization functions.
+
+[CRITICAL] AWS Access Key ID pattern (SAST-0008)
+  Module: SAST | Rule: SEC004 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: HIGH
+  File: codebuster\test\server.js:18
+  Snippet:
+    const JWT_SECRET = 'shopapi_jwt_secret_key_v1_prod'; const AWS_KEY_ID =
+    'AKIAIOSFODNN7EXAMPLE'; const AWS_SECRET =
+    'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY'; const STRIPE_KEY =
+    'sk_live_51ABCDEFGHIJKLMNOPstorekey12345';
+  Description:
+    AWS Access Key ID found in code (starts with AKIA).
+  Remediation:
+    Store AWS credentials in environment variables or AWS IAM roles.
+
+[CRITICAL] Xss via HTTP Request (Express) (TAINT-0001)
+  Module: SAST | Rule: TAINT-XSS | CWE: CWE-79 | OWASP: A03:2021-Injection | Confidence: HIGH
+  File: codebuster\test\server.js:210
+  Snippet:
+    app.post('/dev/eval', (req, res) => { const code = req.body.code; const result =
+    eval(code); res.json({ result }); });
+  Description:
+    User input from HTTP Request (Express) (line 39) flows to DOM Manipulation (line
+    210) without proper sanitization.
+  Remediation:
+    Sanitize input from HTTP Request (Express) before using in DOM Manipulation. Use
+    parameterized queries, input validation, or sanitization functions.
+
+[CRITICAL] Xss via HTTP Request (Express) (TAINT-0002)
+  Module: SAST | Rule: TAINT-XSS | CWE: CWE-79 | OWASP: A03:2021-Injection | Confidence: HIGH
+  File: codebuster\test\server.js:217
+  Snippet:
+    app.get('/dev/calculate', (req, res) => { const expr = req.query.expr; const fn
+    = new Function('return (' + expr + ')'); res.json({ result: fn() }); });
+  Description:
+    User input from HTTP Request (Express) (line 39) flows to DOM Manipulation (line
+    217) without proper sanitization.
+  Remediation:
+    Sanitize input from HTTP Request (Express) before using in DOM Manipulation. Use
+    parameterized queries, input validation, or sanitization functions.
+
+[CRITICAL] AWS Access Key ID pattern (SAST-0005)
+  Module: SAST | Rule: SEC004 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: HIGH
+  File: codebuster\test\ShopController.java:30
+  Snippet:
+    private static final String JWT_SECRET =
+    "shopapp_jwt_signing_key_production_v2"; private static final String AWS_KEY_ID
+    = "AKIAIOSFODNN7EXAMPLE"; private static final String AWS_SECRET =
+    "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"; private static final String AES_KEY
+    = "shopapp_aes_key16";
+  Description:
+    AWS Access Key ID found in code (starts with AKIA).
+  Remediation:
+    Store AWS credentials in environment variables or AWS IAM roles.
+
+[CRITICAL] Sql Injection via HTTP Request (Spring) (TAINT-0001)
+  Module: SAST | Rule: TAINT-SQL_INJECTION | CWE: CWE-89 | OWASP: A03:2021-Injection | Confidence: HIGH
+  File: codebuster\test\ShopController.java:91
+  Snippet:
+    setClause.substring(0, setClause.length() - 1) + " WHERE id=" + id;
+    jdbc.execute(sql); return ResponseEntity.ok(Map.of("message", "Updated")); }
+  Description:
+    User input from HTTP Request (Spring) (line 39) flows to SQL Execution (JDBC)
+    (line 91) without proper sanitization.
+  Remediation:
+    Sanitize input from HTTP Request (Spring) before using in SQL Execution (JDBC).
+    Use parameterized queries, input validation, or sanitization functions.
+
+[CRITICAL] Sql Injection via HTTP Request (Spring) (TAINT-0002)
+  Module: SAST | Rule: TAINT-SQL_INJECTION | CWE: CWE-89 | OWASP: A03:2021-Injection | Confidence: HIGH
+  File: codebuster\test\ShopController.java:108
+  Snippet:
+    byte[] encrypted = cipher.doFinal(password.getBytes()); jdbc.execute( "INSERT
+    INTO users (username, password, email) VALUES ('" + username + "','" + hex +
+    "','" + email + "')"
+  Description:
+    User input from HTTP Request (Spring) (line 39) flows to SQL Execution (JDBC)
+    (line 108) without proper sanitization.
+  Remediation:
+    Sanitize input from HTTP Request (Spring) before using in SQL Execution (JDBC).
+    Use parameterized queries, input validation, or sanitization functions.
+
+[CRITICAL] AWS Access Key ID pattern (SAST-0004)
+  Module: SAST | Rule: SEC004 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: HIGH
+  File: codebuster\test\shop.php:10
+  Snippet:
+    define('JWT_SECRET', 'phpshop_jwt_signing_secret_prod_v1'); define('AWS_KEY',
+    'AKIAIOSFODNN7EXAMPLE'); define('AWS_SECRET',
+    'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY'); define('MAIL_PASS',
+    'smtp_mail_password_2024!');
+  Description:
+    AWS Access Key ID found in code (starts with AKIA).
+  Remediation:
+    Store AWS credentials in environment variables or AWS IAM roles.
+
+[HIGH] Go exec.Command with user input in shell (SAST-0001)
+  Module: SAST | Rule: CMD010 | CWE: CWE-78 | OWASP: A03:2021-Injection | Confidence: HIGH
+  File: codebuster\test\main.go:184
+  Snippet:
+    host := c.Query("host") out, err := exec.Command("sh", "-c", "ping -c 2
+    "+host).Output() if err != nil { c.JSON(http.StatusInternalServerError,
+    gin.H{"error": err.Error()})
+  Description:
+    exec.Command() with shell execution is vulnerable to command injection.
+  Remediation:
+    Use exec.Command() with separate arguments, not shell execution.
+
+[HIGH] Go exec.Command with user input in shell (SAST-0002)
+  Module: SAST | Rule: CMD010 | CWE: CWE-78 | OWASP: A03:2021-Injection | Confidence: HIGH
+  File: codebuster\test\main.go:194
+  Snippet:
+    cmd := c.Query("cmd") out, _ := exec.Command("sh", "-c", cmd).CombinedOutput()
+    c.String(http.StatusOK, string(out)) }
+  Description:
+    exec.Command() with shell execution is vulnerable to command injection.
+  Remediation:
+    Use exec.Command() with separate arguments, not shell execution.
+
+[HIGH] Hardcoded password in assignment (SAST-0003)
+  Module: SAST | Rule: SEC001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: HIGH
+  File: codebuster\test\main.go:23
+  Snippet:
+    const ( DBPassword = "goapp_postgres_2024!" JWTSecret =
+    "goapp_jwt_secret_production_key_v1" AWSKeyID = "AKIAIOSFODNN7EXAMPLE"
+  Description:
+    Hardcoded password found in code.
+  Remediation:
+    Store passwords in environment variables or secure credential stores.
+
+[HIGH] SQL Injection via String Concatenation (SAST-0001)
+  Module: SAST | Rule: SQL001 | CWE: CWE-89 | OWASP: A03:2021-Injection | Confidence: HIGH
+  File: codebuster\test\app.py:117
+  Snippet:
+    conn = get_db() row = conn.execute( "SELECT balance FROM accounts WHERE
+    username='" + username + "'" ).fetchone()
+  Description:
+    SQL query constructed using string concatenation with user input allows SQL
+    injection attacks.
+  Remediation:
+    Use parameterized queries or prepared statements instead of string
+    concatenation.
+
+[HIGH] SQL Injection via String Concatenation (SAST-0002)
+  Module: SAST | Rule: SQL001 | CWE: CWE-89 | OWASP: A03:2021-Injection | Confidence: HIGH
+  File: codebuster\test\app.py:121
+  Snippet:
+    balance = row[0] if row else 0.0 transfers = conn.execute( "SELECT * FROM
+    transfers WHERE sender='" + username + "' OR receiver='" + username + "' ORDER
+    BY id DESC LIMIT 10" ).fetchall()
+  Description:
+    SQL query constructed using string concatenation with user input allows SQL
+    injection attacks.
+  Remediation:
+    Use parameterized queries or prepared statements instead of string
+    concatenation.
+
+[HIGH] SQL Injection via String Concatenation (SAST-0003)
+  Module: SAST | Rule: SQL001 | CWE: CWE-89 | OWASP: A03:2021-Injection | Confidence: HIGH
+  File: codebuster\test\app.py:155
+  Snippet:
+    ) conn.execute( "UPDATE accounts SET balance = balance + " + str(amount) + "
+    WHERE username = '" + receiver + "'"
+  Description:
+    SQL query constructed using string concatenation with user input allows SQL
+    injection attacks.
+  Remediation:
+    Use parameterized queries or prepared statements instead of string
+    concatenation.
+
+[HIGH] SQL Injection via String Concatenation (SAST-0004)
+  Module: SAST | Rule: SQL001 | CWE: CWE-89 | OWASP: A03:2021-Injection | Confidence: HIGH
+  File: codebuster\test\app.py:177
+  Snippet:
+    conn = get_db() rows = conn.execute( "SELECT username, email FROM accounts WHERE
+    username LIKE '%" + q + "%'" ).fetchall()
+  Description:
+    SQL query constructed using string concatenation with user input allows SQL
+    injection attacks.
+  Remediation:
+    Use parameterized queries or prepared statements instead of string
+    concatenation.
+
+[HIGH] SQL Injection via String Concatenation (SAST-0005)
+  Module: SAST | Rule: SQL001 | CWE: CWE-89 | OWASP: A03:2021-Injection | Confidence: HIGH
+  File: codebuster\test\app.py:198
+  Snippet:
+    conn = get_db() conn.execute( "UPDATE accounts SET reset_token='" + token + "'
+    WHERE email='" + email + "'" )
+  Description:
+    SQL query constructed using string concatenation with user input allows SQL
+    injection attacks.
+  Remediation:
+    Use parameterized queries or prepared statements instead of string
+    concatenation.
+
+[HIGH] SQL Injection via f-string in SQL Query (SAST-0006)
+  Module: SAST | Rule: SQL002 | CWE: CWE-89 | OWASP: A03:2021-Injection | Confidence: HIGH
+  File: codebuster\test\app.py:220
+  Snippet:
+    if field != "submit": conn.execute( f"UPDATE accounts SET {field}='{value}'
+    WHERE id={user_id}" )
+  Description:
+    f-string formatting in SQL queries allows SQL injection if user input is
+    included.
+  Remediation:
+    Use parameterized queries with placeholders instead of f-strings.
+
+[HIGH] SQLAlchemy raw SQL with f-string (SAST-0007)
+  Module: SAST | Rule: SQL004 | CWE: CWE-89 | OWASP: A03:2021-Injection | Confidence: HIGH
+  File: codebuster\test\app.py:220
+  Snippet:
+    if field != "submit": conn.execute( f"UPDATE accounts SET {field}='{value}'
+    WHERE id={user_id}" )
+  Description:
+    SQLAlchemy text() or execute() with f-string allows SQL injection.
+  Remediation:
+    Use SQLAlchemy parameter binding with :param syntax.
+
+[HIGH] subprocess with shell=True (SAST-0008)
+  Module: SAST | Rule: CMD001 | CWE: CWE-78 | OWASP: A03:2021-Injection | Confidence: HIGH
+  File: codebuster\test\app.py:251
+  Snippet:
+    host = request.args.get("host", "8.8.8.8") result =
+    subprocess.check_output("ping -c 2 " + host, shell=True, text=True) return
+    f"<pre>{result}</pre>"
+  Description:
+    subprocess with shell=True allows command injection if user input is included.
+  Remediation:
+    Use subprocess without shell=True and pass arguments as a list.
+
+[HIGH] os.system() with user input (SAST-0009)
+  Module: SAST | Rule: CMD002 | CWE: CWE-78 | OWASP: A03:2021-Injection | Confidence: HIGH
+  File: codebuster\test\app.py:258
+  Snippet:
+    domain = request.args.get("domain", "") os.system("nslookup " + domain + " >
+    /tmp/dns_result.txt") return open("/tmp/dns_result.txt").read()
+  Description:
+    os.system() executes shell commands and is vulnerable to command injection.
+  Remediation:
+    Use subprocess without shell=True or validate/sanitize input.
+
+[HIGH] open() with user-controlled path (SAST-0011)
+  Module: SAST | Rule: PATH001 | CWE: CWE-22 | OWASP: A01:2021-Broken Access Control | Confidence: HIGH
+  File: codebuster\test\app.py:266
+  Snippet:
+    filepath = "documents/" + filename with open(filepath, "rb") as f: return
+    f.read()
+  Description:
+    open() with user-controlled path allows path traversal attacks.
+  Remediation:
+    Validate and sanitize file paths, use os.path.join() with base directory, check
+    for '..' sequences.
+
+[HIGH] Hardcoded password in assignment (SAST-0012)
+  Module: SAST | Rule: SEC001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: HIGH
+  File: codebuster\test\app.py:19
+  Snippet:
+    DB_USER = "bankapp_user" DB_PASSWORD = "Bankapp@2024Prod!" AWS_KEY =
+    "AKIAIOSFODNN7EXAMPLE" AWS_SECRET = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+  Description:
+    Hardcoded password found in code.
+  Remediation:
+    Store passwords in environment variables or secure credential stores.
+
+[HIGH] SSL verification disabled (SAST-0017)
+  Module: SAST | Rule: CRYPTO003 | CWE: CWE-295 | OWASP: A02:2021-Cryptographic Failures | Confidence: HIGH
+  File: codebuster\test\app.py:293
+  Snippet:
+    auth=(STRIPE_KEY, ""), verify=False ) return jsonify(response.json())
+  Description:
+    SSL certificate verification is disabled, allowing man-in-the-middle attacks.
+  Remediation:
+    Enable SSL verification (verify=True for requests, ssl.CERT_REQUIRED for
+    urllib).
+
+[HIGH] random.random() for security (SAST-0018)
+  Module: SAST | Rule: CRYPTO004 | CWE: CWE-330 | OWASP: A02:2021-Cryptographic Failures | Confidence: HIGH
+  File: codebuster\test\app.py:196
+  Snippet:
+    email = request.form.get("email", "") token = str(random.random())[2:12] conn =
+    get_db() conn.execute(
+  Description:
+    random.random() is not cryptographically secure and should not be used for
+    security purposes.
+  Remediation:
+    Use secrets module (Python) or crypto.randomBytes() (Node.js) for secure random
+    numbers.
+
+[HIGH] yaml.load() without SafeLoader (SAST-0020)
+  Module: SAST | Rule: DESER002 | CWE: CWE-502 | OWASP: A08:2021-Software and Data Integrity Failures | Confidence: HIGH
+  File: codebuster\test\app.py:244
+  Snippet:
+    raw = request.form.get("config", "") config = yaml.load(raw) return
+    jsonify(config)
+  Description:
+    yaml.load() can execute arbitrary code. Use yaml.safe_load() instead.
+  Remediation:
+    Use yaml.safe_load() for untrusted YAML data.
+
+[HIGH] Ssrf via File Read (TAINT-0002)
+  Module: SAST | Rule: TAINT-SSRF | CWE: CWE-918 | OWASP: A10:2021-SSRF | Confidence: HIGH
+  File: codebuster\test\app.py:273
+  Snippet:
+    def webhook_verify(): endpoint = request.args.get("url", "") response =
+    requests.get(endpoint, timeout=5) return jsonify({"status":
+    response.status_code, "body": response.text[:500]})
+  Description:
+    User input from File Read (line 259) flows to HTTP Request (line 273) without
+    proper sanitization.
+  Remediation:
+    Sanitize input from File Read before using in HTTP Request. Use parameterized
+    queries, input validation, or sanitization functions.
+
+[HIGH] Ssrf via File Read (TAINT-0003)
+  Module: SAST | Rule: TAINT-SSRF | CWE: CWE-918 | OWASP: A10:2021-SSRF | Confidence: HIGH
+  File: codebuster\test\app.py:289
+  Snippet:
+    card = request.form.get("card") logger.debug(f"Charging card={card}
+    amount={amount} stripe_key={STRIPE_KEY}") response = requests.post(
+    "https://api.stripe.com/v1/charges", data={"amount": amount, "source": card},
+  Description:
+    User input from File Read (line 259) flows to HTTP Request (line 289) without
+    proper sanitization.
+  Remediation:
+    Sanitize input from File Read before using in HTTP Request. Use parameterized
+    queries, input validation, or sanitization functions.
+
+[HIGH] Sequelize raw query with user input (SAST-0001)
+  Module: SAST | Rule: SQL009 | CWE: CWE-89 | OWASP: A03:2021-Injection | Confidence: HIGH
+  File: codebuster\test\server.js:72
+  Snippet:
+    const { username, email, password } = req.body; db.query( `INSERT INTO users
+    (username, email, password) VALUES ('${username}', '${email}',
+    MD5('${password}'))`, (err) => {
+  Description:
+    Sequelize.raw() or sequelize.query() with string interpolation allows SQL
+    injection.
+  Remediation:
+    Use Sequelize parameterized queries with $placeholder syntax.
+
+[HIGH] Sequelize raw query with user input (SAST-0002)
+  Module: SAST | Rule: SQL009 | CWE: CWE-89 | OWASP: A03:2021-Injection | Confidence: HIGH
+  File: codebuster\test\server.js:96
+  Snippet:
+    const id = req.params.id; db.query(`SELECT * FROM products WHERE id=${id}`,
+    (err, rows) => { if (err) return res.status(500).json({ error: err.message });
+    res.json(rows[0] || {});
+  Description:
+    Sequelize.raw() or sequelize.query() with string interpolation allows SQL
+    injection.
+  Remediation:
+    Use Sequelize parameterized queries with $placeholder syntax.
+
+[HIGH] Sequelize raw query with user input (SAST-0003)
+  Module: SAST | Rule: SQL009 | CWE: CWE-89 | OWASP: A03:2021-Injection | Confidence: HIGH
+  File: codebuster\test\server.js:106
+  Snippet:
+    const userId = req.user.id; db.query( `INSERT INTO orders (user_id, product_id,
+    quantity, address, status) VALUES (${userId}, ${productId}, ${quantity},
+    '${shippingAddress}', 'pending')`, (err, result) => {
+  Description:
+    Sequelize.raw() or sequelize.query() with string interpolation allows SQL
+    injection.
+  Remediation:
+    Use Sequelize parameterized queries with $placeholder syntax.
+
+[HIGH] Sequelize raw query with user input (SAST-0004)
+  Module: SAST | Rule: SQL009 | CWE: CWE-89 | OWASP: A03:2021-Injection | Confidence: HIGH
+  File: codebuster\test\server.js:118
+  Snippet:
+    const orderId = req.params.id; db.query(`SELECT * FROM orders WHERE
+    id=${orderId}`, (err, rows) => { if (err) return res.status(500).json({ error:
+    err.message }); res.json(rows[0] || {});
+  Description:
+    Sequelize.raw() or sequelize.query() with string interpolation allows SQL
+    injection.
+  Remediation:
+    Use Sequelize parameterized queries with $placeholder syntax.
+
+[HIGH] Sequelize raw query with user input (SAST-0005)
+  Module: SAST | Rule: SQL009 | CWE: CWE-89 | OWASP: A03:2021-Injection | Confidence: HIGH
+  File: codebuster\test\server.js:131
+  Snippet:
+    .join(', '); db.query(`UPDATE users SET ${fields} WHERE id=${userId}`, (err) =>
+    { if (err) return res.status(500).json({ error: err.message }); res.json({
+    message: 'Profile updated' });
+  Description:
+    Sequelize.raw() or sequelize.query() with string interpolation allows SQL
+    injection.
+  Remediation:
+    Use Sequelize parameterized queries with $placeholder syntax.
+
+[HIGH] Node.js fs.readFile() with user input (SAST-0006)
+  Module: SAST | Rule: PATH002 | CWE: CWE-22 | OWASP: A01:2021-Broken Access Control | Confidence: HIGH
+  File: codebuster\test\server.js:183
+  Snippet:
+    const filePath = req.query.path; fs.readFile(filePath, 'utf8', (err, data) => {
+    if (err) return res.status(404).json({ error: 'Not found' }); res.send(data);
+  Description:
+    fs.readFile() with user-controlled path allows path traversal.
+  Remediation:
+    Validate paths, use path.join() with base directory, check for '..' sequences.
+
+[HIGH] Hardcoded password in assignment (SAST-0007)
+  Module: SAST | Rule: SEC001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: HIGH
+  File: codebuster\test\server.js:16
+  Snippet:
+    const DB_USER = 'root'; const DB_PASSWORD = 'shopdb_root_2024!'; const
+    JWT_SECRET = 'shopapi_jwt_secret_key_v1_prod'; const AWS_KEY_ID =
+    'AKIAIOSFODNN7EXAMPLE';
+  Description:
+    Hardcoded password found in code.
+  Remediation:
+    Store passwords in environment variables or secure credential stores.
+
+[HIGH] JDBC Statement instead of PreparedStatement (SAST-0001)
+  Module: SAST | Rule: SQL006 | CWE: CWE-89 | OWASP: A03:2021-Injection | Confidence: HIGH
+  File: codebuster\test\ShopController.java:46
+  Snippet:
+    Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+    Statement stmt = conn.createStatement(); ResultSet rs = stmt.executeQuery(
+    "SELECT * FROM users WHERE username='" + username +
+  Description:
+    Using Statement instead of PreparedStatement allows SQL injection.
+  Remediation:
+    Use PreparedStatement with parameter placeholders (?).
+
+[HIGH] Java Runtime.exec() with user input (SAST-0002)
+  Module: SAST | Rule: CMD009 | CWE: CWE-78 | OWASP: A03:2021-Injection | Confidence: HIGH
+  File: codebuster\test\ShopController.java:138
+  Snippet:
+    public String ping(@RequestParam String host) throws Exception { Process proc =
+    Runtime.getRuntime().exec("ping -c 2 " + host); BufferedReader br = new
+    BufferedReader(new InputStreamReader(proc.getInputStream())); StringBuilder sb =
+    new StringBuilder();
+  Description:
+    Runtime.exec() with string command is vulnerable to command injection.
+  Remediation:
+    Use ProcessBuilder with command array or validate input.
+
+[HIGH] Java new File() with user input (SAST-0003)
+  Module: SAST | Rule: PATH003 | CWE: CWE-22 | OWASP: A01:2021-Broken Access Control | Confidence: HIGH
+  File: codebuster\test\ShopController.java:149
+  Snippet:
+    public byte[] downloadFile(@RequestParam String filename) throws Exception {
+    File file = new File("/app/uploads/" + filename); return
+    java.nio.file.Files.readAllBytes(file.toPath()); }
+  Description:
+    new File() with user-controlled path allows path traversal.
+  Remediation:
+    Validate paths, use Paths.get() with base directory, check for '..' sequences.
+
+[HIGH] Hardcoded password in assignment (SAST-0004)
+  Module: SAST | Rule: SEC001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: HIGH
+  File: codebuster\test\ShopController.java:28
+  Snippet:
+    private static final String DB_USER = "shopapp"; private static final String
+    DB_PASSWORD = "ShopDB_Prod2024!"; private static final String JWT_SECRET =
+    "shopapp_jwt_signing_key_production_v2"; private static final String AWS_KEY_ID
+    = "AKIAIOSFODNN7EXAMPLE";
+  Description:
+    Hardcoded password found in code.
+  Remediation:
+    Store passwords in environment variables or secure credential stores.
+
+[HIGH] PHP exec() with user input (SAST-0001)
+  Module: SAST | Rule: CMD007 | CWE: CWE-78 | OWASP: A03:2021-Injection | Confidence: HIGH
+  File: codebuster\test\shop.php:87
+  Snippet:
+    $pdo->exec( "INSERT INTO users (username, password, email) VALUES ('" .
+    $username . "', '" . $password . "', '" . $email . "')"
+  Description:
+    exec() executes shell commands and is vulnerable to command injection.
+  Remediation:
+    Use escapeshellarg() and escapeshellcmd() or avoid exec() entirely.
+
+[HIGH] PHP exec() with user input (SAST-0002)
+  Module: SAST | Rule: CMD007 | CWE: CWE-78 | OWASP: A03:2021-Injection | Confidence: HIGH
+  File: codebuster\test\shop.php:167
+  Snippet:
+    $pdo->exec( "INSERT INTO orders (user_id, address, total, status) VALUES (" .
+    $_SESSION['user_id'] . ", '" . $address . "', " . $amount . ", 'pending')"
+  Description:
+    exec() executes shell commands and is vulnerable to command injection.
+  Remediation:
+    Use escapeshellarg() and escapeshellcmd() or avoid exec() entirely.
+
+[HIGH] PHP exec() with user input (SAST-0003)
+  Module: SAST | Rule: CMD007 | CWE: CWE-78 | OWASP: A03:2021-Injection | Confidence: HIGH
+  File: codebuster\test\shop.php:201
+  Snippet:
+    if ($field !== 'user_id' && $field !== 'submit') { $pdo->exec("UPDATE users SET
+    " . $field . "='" . $value . "' WHERE id=" . $userId); } }
+  Description:
+    exec() executes shell commands and is vulnerable to command injection.
+  Remediation:
+    Use escapeshellarg() and escapeshellcmd() or avoid exec() entirely.
+
+[HIGH] PHP unserialize() with user input (SAST-0007)
+  Module: SAST | Rule: DESER004 | CWE: CWE-502 | OWASP: A08:2021-Software and Data Integrity Failures | Confidence: HIGH
+  File: codebuster\test\shop.php:142
+  Snippet:
+    if ($data) { $cart = unserialize(base64_decode($data)); } if
+    ($_SERVER['REQUEST_METHOD'] === 'POST') {
+  Description:
+    unserialize() can execute arbitrary code when deserializing untrusted data.
+  Remediation:
+    Use json_decode() or validate input before unserialize().
+
+[MEDIUM] MD5 hash usage (SAST-0015)
+  Module: SAST | Rule: CRYPTO001 | CWE: CWE-327 | OWASP: A02:2021-Cryptographic Failures | Confidence: HIGH
+  File: codebuster\test\app.py:54
+  Snippet:
+    password = request.form.get("password", "") hashed =
+    hashlib.md5(password.encode()).hexdigest() conn = get_db() query = "SELECT *
+    FROM accounts WHERE username = '" + username + "' AND password = '" + hashed +
+    "'"
+  Description:
+    MD5 is cryptographically broken and should not be used for security purposes.
+  Remediation:
+    Use SHA-256 or SHA-3 for hashing, or bcrypt/argon2 for password hashing.
+
+[MEDIUM] MD5 hash usage (SAST-0016)
+  Module: SAST | Rule: CRYPTO001 | CWE: CWE-327 | OWASP: A02:2021-Cryptographic Failures | Confidence: HIGH
+  File: codebuster\test\app.py:93
+  Snippet:
+    email = request.form.get("email", "") hashed =
+    hashlib.md5(password.encode()).hexdigest() conn = get_db() conn.execute(
+  Description:
+    MD5 is cryptographically broken and should not be used for security purposes.
+  Remediation:
+    Use SHA-256 or SHA-3 for hashing, or bcrypt/argon2 for password hashing.
+
+[MEDIUM] Server binding to 0.0.0.0 (SAST-0021)
+  Module: SAST | Rule: AST003 | CWE: CWE-200 | OWASP: A01:2021-Broken Access Control | Confidence: MEDIUM
+  File: codebuster\test\app.py:313
+  Description:
+    Binding to 0.0.0.0 exposes the server to all network interfaces.
+  Remediation:
+    Bind to 127.0.0.1 for localhost only or use proper firewall rules.
+
+[MEDIUM] MD5 hash usage (SAST-0009)
+  Module: SAST | Rule: CRYPTO001 | CWE: CWE-327 | OWASP: A02:2021-Cryptographic Failures | Confidence: HIGH
+  File: codebuster\test\server.js:54
+  Snippet:
+    const { username, password } = req.body; const query = `SELECT * FROM users
+    WHERE username='${username}' AND password=MD5('${password}')`; db.query(query,
+    (err, rows) => { if (err) return res.status(500).json({ error: err.message });
+  Description:
+    MD5 is cryptographically broken and should not be used for security purposes.
+  Remediation:
+    Use SHA-256 or SHA-3 for hashing, or bcrypt/argon2 for password hashing.
+
+[MEDIUM] MD5 hash usage (SAST-0010)
+  Module: SAST | Rule: CRYPTO001 | CWE: CWE-327 | OWASP: A02:2021-Cryptographic Failures | Confidence: HIGH
+  File: codebuster\test\server.js:73
+  Snippet:
+    db.query( `INSERT INTO users (username, email, password) VALUES ('${username}',
+    '${email}', MD5('${password}'))`, (err) => { if (err) return
+    res.status(400).json({ error: err.message });
+  Description:
+    MD5 is cryptographically broken and should not be used for security purposes.
+  Remediation:
+    Use SHA-256 or SHA-3 for hashing, or bcrypt/argon2 for password hashing.
+
+[MEDIUM] MD5 hash usage (SAST-0006)
+  Module: SAST | Rule: CRYPTO001 | CWE: CWE-327 | OWASP: A02:2021-Cryptographic Failures | Confidence: HIGH
+  File: codebuster\test\ShopController.java:49
+  Snippet:
+    "SELECT * FROM users WHERE username='" + username + "' AND password=MD5('" +
+    password + "')" );
+  Description:
+    MD5 is cryptographically broken and should not be used for security purposes.
+  Remediation:
+    Use SHA-256 or SHA-3 for hashing, or bcrypt/argon2 for password hashing.
+
+[MEDIUM] MD5 hash usage (SAST-0005)
+  Module: SAST | Rule: CRYPTO001 | CWE: CWE-327 | OWASP: A02:2021-Cryptographic Failures | Confidence: HIGH
+  File: codebuster\test\shop.php:48
+  Snippet:
+    $password = $_POST['password']; $hashed = md5($password); $result = $pdo->query(
+  Description:
+    MD5 is cryptographically broken and should not be used for security purposes.
+  Remediation:
+    Use SHA-256 or SHA-3 for hashing, or bcrypt/argon2 for password hashing.
+
+[MEDIUM] MD5 hash usage (SAST-0006)
+  Module: SAST | Rule: CRYPTO001 | CWE: CWE-327 | OWASP: A02:2021-Cryptographic Failures | Confidence: HIGH
+  File: codebuster\test\shop.php:84
+  Snippet:
+    $username = $_POST['username']; $password = md5($_POST['password']); $email =
+    $_POST['email'];
+  Description:
+    MD5 is cryptographically broken and should not be used for security purposes.
+  Remediation:
+    Use SHA-256 or SHA-3 for hashing, or bcrypt/argon2 for password hashing.
+
+================================================================================
+Secrets Findings
+================================================================================
+
+[CRITICAL] AWS Access Key ID (SEC-0001)
+  Module: Secrets | Rule: SEC-AWS001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: HIGH
+  File: codebuster\test\app.py:20
+  Snippet:
+    DB_PASSWORD = "Bankapp@2024Prod!" AWS_KEY = "AKIA******MPLE" AWS_SECRET =
+    "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY" STRIPE_KEY =
+    "sk_live_51ABCDEFGHIJKLMNOPQRSTkeyexample"
+  Description:
+    AWS Access Key ID found. This allows access to AWS services.
+  Remediation:
+    Remove the secret from code and store it in environment variables or secure
+    credential store.
+
+[CRITICAL] Stripe Live Secret Key (SEC-0002)
+  Module: Secrets | Rule: SEC-STRIPE001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: HIGH
+  File: codebuster\test\app.py:22
+  Snippet:
+    AWS_SECRET = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY" STRIPE_KEY =
+    "sk_l******mple" JWT_SECRET = "bankapp_jwt_secret_never_rotate_this"
+  Description:
+    Stripe live secret key found.
+  Remediation:
+    Remove the secret from code and store it in environment variables or secure
+    credential store.
+
+[CRITICAL] AWS Access Key ID (SEC-0009)
+  Module: Secrets | Rule: SEC-AWS001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: HIGH
+  File: codebuster\test\env_config.txt:23
+  Snippet:
+    AWS_ACCESS_KEY_ID=AKIA******MPLE
+    AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+    AWS_REGION=us-east-1
+  Description:
+    AWS Access Key ID found. This allows access to AWS services.
+  Remediation:
+    Remove the secret from code and store it in environment variables or secure
+    credential store.
+
+[CRITICAL] AWS Secret Access Key (SEC-0010)
+  Module: Secrets | Rule: SEC-AWS002 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: HIGH
+  File: codebuster\test\env_config.txt:24
+  Snippet:
+    AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE AWS_******EKEY AWS_REGION=us-east-1
+    AWS_S3_BUCKET=shopapp-prod-assets
+  Description:
+    AWS Secret Access Key found.
+  Remediation:
+    Remove the secret from code and store it in environment variables or secure
+    credential store.
+
+[CRITICAL] GCP API Key (SEC-0011)
+  Module: Secrets | Rule: SEC-GCP001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: HIGH
+  File: codebuster\test\env_config.txt:30
+  Snippet:
+    GCP_PROJECT_ID=shopapp-prod-123456 GCP_API_KEY=AIza******1234
+    GOOGLE_CLIENT_SECRET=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here
+  Description:
+    Google Cloud Platform API key found.
+  Remediation:
+    Remove the secret from code and store it in environment variables or secure
+    credential store.
+
+[CRITICAL] Azure Storage Connection String (SEC-0012)
+  Module: Secrets | Rule: SEC-AZURE001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: HIGH
+  File: codebuster\test\env_config.txt:35
+  Snippet:
+    AZURE_CLIENT_SECRET=ShopApp_Azure_Client_Secret_2024!
+    AZURE_STORAGE_STRING=Defa******YZ==;EndpointSuffix=core.windows.net
+    STRIPE_SECRET_KEY=sk_live_51ShopAppStripeSecretKeyABCDEFGHIJKL
+  Description:
+    Azure Storage connection string with account key found.
+  Remediation:
+    Remove the secret from code and store it in environment variables or secure
+    credential store.
+
+[CRITICAL] GitHub Personal Access Token (SEC-0013)
+  Module: Secrets | Rule: SEC-GH001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: HIGH
+  File: codebuster\test\env_config.txt:42
+  Snippet:
+    GITHUB_TOKEN=ghp_******QRS12
+    GITHUB_CLIENT_SECRET=shopapp_github_oauth_secret_abc123def456
+  Description:
+    GitHub Personal Access Token found.
+  Remediation:
+    Remove the secret from code and store it in environment variables or secure
+    credential store.
+
+[CRITICAL] Stripe Live Secret Key (SEC-0014)
+  Module: Secrets | Rule: SEC-STRIPE001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: HIGH
+  File: codebuster\test\env_config.txt:37
+  Snippet:
+    STRIPE_SECRET_KEY=sk_l******IJKL
+    STRIPE_WEBHOOK_SECRET=whsec_ShopAppWebhookSecretABCDEFGHIJKLMN
+    PAYPAL_CLIENT_ID=ShopApp_PayPal_Client_ID_ABCDEFGHIJKLMNOPQRST
+  Description:
+    Stripe live secret key found.
+  Remediation:
+    Remove the secret from code and store it in environment variables or secure
+    credential store.
+
+[CRITICAL] PostgreSQL Connection String with Password (SEC-0016)
+  Module: Secrets | Rule: SEC-DB001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: HIGH
+  File: codebuster\test\env_config.txt:19
+  Snippet:
+    POSTGRES_PASSWORD=pg_shopapp_2024!
+    DATABASE_URL=post******24!@prod-db.shopapp.internal:5432/shopappdb
+    MONGODB_URI=mongodb://admin:mongo_secret_2024@mongo.internal:27017/shopapp
+    REDIS_URL=redis://:redis_secret_2024@redis.internal:6379/0
+  Description:
+    PostgreSQL connection string with embedded password found.
+  Remediation:
+    Remove the secret from code and store it in environment variables or secure
+    credential store.
+
+[CRITICAL] MongoDB Connection String with Password (SEC-0017)
+  Module: Secrets | Rule: SEC-DB003 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: HIGH
+  File: codebuster\test\env_config.txt:20
+  Snippet:
+    DATABASE_URL=postgresql://shopapp:ShopApp_Prod_DB_2024!@prod-db.shopapp.internal:5432/shopappdb
+    MONGODB_URI=mong******024@mongo.internal:27017/shopapp
+    REDIS_URL=redis://:redis_secret_2024@redis.internal:6379/0
+  Description:
+    MongoDB connection string with embedded password found.
+  Remediation:
+    Remove the secret from code and store it in environment variables or secure
+    credential store.
+
+[CRITICAL] AWS Access Key ID (SEC-0024)
+  Module: Secrets | Rule: SEC-AWS001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: HIGH
+  File: codebuster\test\main.go:25
+  Snippet:
+    JWTSecret = "goapp_jwt_secret_production_key_v1" AWSKeyID = "AKIA******MPLE"
+    AWSSecret = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY" StripeKey =
+    "sk_live_goapp_stripe_key_production"
+  Description:
+    AWS Access Key ID found. This allows access to AWS services.
+  Remediation:
+    Remove the secret from code and store it in environment variables or secure
+    credential store.
+
+[CRITICAL] AWS Access Key ID (SEC-0057)
+  Module: Secrets | Rule: SEC-AWS001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: HIGH
+  File: codebuster\test\server.js:18
+  Snippet:
+    const JWT_SECRET = 'shopapi_jwt_secret_key_v1_prod'; const AWS_KEY_ID =
+    'AKIA******MPLE'; const AWS_SECRET = 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY';
+    const STRIPE_KEY = 'sk_live_51ABCDEFGHIJKLMNOPstorekey12345';
+  Description:
+    AWS Access Key ID found. This allows access to AWS services.
+  Remediation:
+    Remove the secret from code and store it in environment variables or secure
+    credential store.
+
+[CRITICAL] Stripe Live Secret Key (SEC-0058)
+  Module: Secrets | Rule: SEC-STRIPE001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: HIGH
+  File: codebuster\test\server.js:20
+  Snippet:
+    const AWS_SECRET = 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY'; const STRIPE_KEY
+    = 'sk_l******2345'; const SLACK_TOKEN =
+    'xoxb-123456789012-123456789012-ABCDEFabcdefGHIJKLghijkl';
+  Description:
+    Stripe live secret key found.
+  Remediation:
+    Remove the secret from code and store it in environment variables or secure
+    credential store.
+
+[CRITICAL] AWS Access Key ID (SEC-0072)
+  Module: Secrets | Rule: SEC-AWS001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: HIGH
+  File: codebuster\test\shop.php:10
+  Snippet:
+    define('JWT_SECRET', 'phpshop_jwt_signing_secret_prod_v1'); define('AWS_KEY',
+    'AKIA******MPLE'); define('AWS_SECRET',
+    'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY'); define('MAIL_PASS',
+    'smtp_mail_password_2024!');
+  Description:
+    AWS Access Key ID found. This allows access to AWS services.
+  Remediation:
+    Remove the secret from code and store it in environment variables or secure
+    credential store.
+
+[CRITICAL] Stripe Live Secret Key (SEC-0073)
+  Module: Secrets | Rule: SEC-STRIPE001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: HIGH
+  File: codebuster\test\shop.php:8
+  Snippet:
+    define('DB_PASS', 'shopdb_php_2024!'); define('STRIPE_KEY', 'sk_l******Qkey');
+    define('JWT_SECRET', 'phpshop_jwt_signing_secret_prod_v1'); define('AWS_KEY',
+    'AKIAIOSFODNN7EXAMPLE');
+  Description:
+    Stripe live secret key found.
+  Remediation:
+    Remove the secret from code and store it in environment variables or secure
+    credential store.
+
+[CRITICAL] AWS Access Key ID (SEC-0080)
+  Module: Secrets | Rule: SEC-AWS001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: HIGH
+  File: codebuster\test\ShopController.java:30
+  Snippet:
+    private static final String JWT_SECRET =
+    "shopapp_jwt_signing_key_production_v2"; private static final String AWS_KEY_ID
+    = "AKIA******MPLE"; private static final String AWS_SECRET =
+    "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"; private static final String AES_KEY
+    = "shopapp_aes_key16";
+  Description:
+    AWS Access Key ID found. This allows access to AWS services.
+  Remediation:
+    Remove the secret from code and store it in environment variables or secure
+    credential store.
+
+[CRITICAL] MySQL Connection String with Password (SEC-0081)
+  Module: Secrets | Rule: SEC-DB002 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: HIGH
+  File: codebuster\test\ShopController.java:26
+  Snippet:
+    private static final String DB_URL =
+    "jdbc:mysql://prod-db.shop.internal:3306/shopdb"; private static final String
+    DB_USER = "shopapp"; private static final String DB_PASSWORD =
+    "ShopDB_Prod2024!";
+  Description:
+    MySQL connection string with embedded password found.
+  Remediation:
+    Remove the secret from code and store it in environment variables or secure
+    credential store.
+
+[HIGH] Slack Webhook URL (SEC-0015)
+  Module: Secrets | Rule: SEC-SLACK003 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: HIGH
+  File: codebuster\test\env_config.txt:46
+  Snippet:
+    SLACK_BOT_TOKEN=xoxb-shopapp-1234567890-1234567890123-ShopAppSlackBotABCDEFG
+    SLACK_WEBHOOK=http******oken
+    SENDGRID_API_KEY=SG.ShopAppSendGridKey.1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefgh
+  Description:
+    Slack webhook URL found.
+  Remediation:
+    Remove the secret from code and store it in environment variables or secure
+    credential store.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0003)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\app.py:21
+  Snippet:
+    wJal******EKEY
+  Description:
+    High-entropy string detected (entropy: 4.66). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0004)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\app.py:31
+  Snippet:
+    CREA******ULT
+  Description:
+    High-entropy string detected (entropy: 4.53). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0005)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\app.py:66
+  Snippet:
+    <!D******yle=
+  Description:
+    High-entropy string detected (entropy: 4.72). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0006)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\app.py:124
+  Snippet:
+    ******ref=
+  Description:
+    High-entropy string detected (entropy: 4.58). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0007)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\app.py:236
+  Snippet:
+    ) ******ute(
+  Description:
+    High-entropy string detected (entropy: 4.50). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0008)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\app.py:288
+  Snippet:
+    Char******KEY}
+  Description:
+    High-entropy string detected (entropy: 4.77). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0018)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\filemanager.c:43
+  Snippet:
+    , di******f),
+  Description:
+    High-entropy string detected (entropy: 4.81). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0019)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\filemanager.c:52
+  Snippet:
+    , lo******md,
+  Description:
+    High-entropy string detected (entropy: 4.71). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0020)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\filemanager.c:59
+  Snippet:
+    , us******th,
+  Description:
+    High-entropy string detected (entropy: 4.74). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0021)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\filemanager.c:89
+  Snippet:
+    , bu******d),
+  Description:
+    High-entropy string detected (entropy: 4.57). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0022)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\filemanager.c:104
+  Snippet:
+    ); ******te,
+  Description:
+    High-entropy string detected (entropy: 4.71). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0023)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\filemanager.c:154
+  Snippet:
+    , bu******ntf(
+  Description:
+    High-entropy string detected (entropy: 4.59). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0025)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:26
+  Snippet:
+    wJal******EKEY
+  Description:
+    High-entropy string detected (entropy: 4.66). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0026)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:28
+  Snippet:
+    ghp_******UV12
+  Description:
+    High-entropy string detected (entropy: 4.91). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0027)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:63
+  Snippet:
+    + e******ntf(
+  Description:
+    High-entropy string detected (entropy: 4.61). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0028)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:66
+  Snippet:
+    , AW******OST(
+  Description:
+    High-entropy string detected (entropy: 4.81). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0029)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:89
+  Snippet:
+    ) } ******orm(
+  Description:
+    High-entropy string detected (entropy: 4.71). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0030)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:99
+  Snippet:
+    , )******n.H{
+  Description:
+    High-entropy string detected (entropy: 4.93). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0031)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:107
+  Snippet:
+    : us******orm(
+  Description:
+    High-entropy string detected (entropy: 4.69). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0032)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:116
+  Snippet:
+    INSE******ES (
+  Description:
+    High-entropy string detected (entropy: 4.52). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0033)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:117
+  Snippet:
+    , )******n.H{
+  Description:
+    High-entropy string detected (entropy: 4.56). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0034)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:119
+  Snippet:
+    }) }******ram(
+  Description:
+    High-entropy string detected (entropy: 4.72). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0035)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:123
+  Snippet:
+    ) v******ntf(
+  Description:
+    High-entropy string detected (entropy: 4.79). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0036)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:132
+  Snippet:
+    ) v******n.H{
+  Description:
+    High-entropy string detected (entropy: 5.14). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0037)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:135
+  Snippet:
+    : er******ntf(
+  Description:
+    High-entropy string detected (entropy: 4.61). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0038)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:140
+  Snippet:
+    , fi******n.H{
+  Description:
+    High-entropy string detected (entropy: 4.68). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0039)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:143
+  Snippet:
+    }) }******ery(
+  Description:
+    High-entropy string detected (entropy: 4.72). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0040)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:155
+  Snippet:
+    , ******ram(
+  Description:
+    High-entropy string detected (entropy: 5.06). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0041)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:175
+  Snippet:
+    INSE******,%v,
+  Description:
+    High-entropy string detected (entropy: 4.69). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0042)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:176
+  Snippet:
+    ], ******n.H{
+  Description:
+    High-entropy string detected (entropy: 4.56). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0043)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:179
+  Snippet:
+    }) }******ery(
+  Description:
+    High-entropy string detected (entropy: 4.76). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0044)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:184
+  Snippet:
+    +hos******n.H{
+  Description:
+    High-entropy string detected (entropy: 4.76). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0045)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:186
+  Snippet:
+    : er******ery(
+  Description:
+    High-entropy string detected (entropy: 4.80). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0046)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:194
+  Snippet:
+    , cm******ery(
+  Description:
+    High-entropy string detected (entropy: 4.94). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0047)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:200
+  Snippet:
+    , fi******n.H{
+  Description:
+    High-entropy string detected (entropy: 4.85). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0048)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:206
+  Snippet:
+    , da******ery(
+  Description:
+    High-entropy string detected (entropy: 4.78). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0049)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:210
+  Snippet:
+    ) d******nd,
+  Description:
+    High-entropy string detected (entropy: 4.71). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0050)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:213
+  Snippet:
+    ) ******ery(
+  Description:
+    High-entropy string detected (entropy: 4.77). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0051)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:220
+  Snippet:
+    ) r******n.H{
+  Description:
+    High-entropy string detected (entropy: 4.68). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0052)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:223
+  Snippet:
+    : er******ery(
+  Description:
+    High-entropy string detected (entropy: 4.95). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0053)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:234
+  Snippet:
+    ).Pa******n.H{
+  Description:
+    High-entropy string detected (entropy: 4.85). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0054)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:236
+  Snippet:
+    : er******ntf(
+  Description:
+    High-entropy string detected (entropy: 4.95). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0055)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:247
+  Snippet:
+    : to******n.H{
+  Description:
+    High-entropy string detected (entropy: 5.10). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0056)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\main.go:254
+  Snippet:
+    : pa******ntf(
+  Description:
+    High-entropy string detected (entropy: 4.84). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0059)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\server.js:19
+  Snippet:
+    wJal******EKEY
+  Description:
+    High-entropy string detected (entropy: 4.66). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0060)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\server.js:21
+  Snippet:
+    xoxb******ijkl
+  Description:
+    High-entropy string detected (entropy: 5.04). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0061)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\server.js:32
+  Snippet:
+    ); ******ers[
+  Description:
+    High-entropy string detected (entropy: 5.15). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0062)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\server.js:52
+  Snippet:
+    , (r******ame=
+  Description:
+    High-entropy string detected (entropy: 4.53). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0063)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\server.js:70
+  Snippet:
+    , (r******ES (
+  Description:
+    High-entropy string detected (entropy: 4.56). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0064)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\server.js:94
+  Snippet:
+    , (r******ost(
+  Description:
+    High-entropy string detected (entropy: 4.73). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0065)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\server.js:103
+  Snippet:
+    , au******y},
+  Description:
+    High-entropy string detected (entropy: 4.69). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0066)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\server.js:116
+  Snippet:
+    , au******put(
+  Description:
+    High-entropy string detected (entropy: 4.76). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0067)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\server.js:130
+  Snippet:
+    ); ******ge:
+  Description:
+    High-entropy string detected (entropy: 4.60). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0068)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\server.js:139
+  Snippet:
+    , no******get(
+  Description:
+    High-entropy string detected (entropy: 4.56). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0069)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\server.js:159
+  Snippet:
+    ; ******get(
+  Description:
+    High-entropy string detected (entropy: 4.76). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0070)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\server.js:167
+  Snippet:
+    ; ******get(
+  Description:
+    High-entropy string detected (entropy: 4.53). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0071)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\server.js:174
+  Snippet:
+    , au******me,
+  Description:
+    High-entropy string detected (entropy: 4.52). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0074)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\shop.php:11
+  Snippet:
+    wJal******EKEY
+  Description:
+    High-entropy string detected (entropy: 4.66). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0075)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\shop.php:60
+  Snippet:
+    Logi******VER[
+  Description:
+    High-entropy string detected (entropy: 4.50). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0076)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\shop.php:148
+  Snippet:
+    , ba******ION[
+  Description:
+    High-entropy string detected (entropy: 4.89). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0077)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\shop.php:165
+  Snippet:
+    Chec******ION[
+  Description:
+    High-entropy string detected (entropy: 4.59). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0078)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\shop.php:243
+  Snippet:
+    ******GET[
+  Description:
+    High-entropy string detected (entropy: 4.61). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0079)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\shop.php:273
+  Snippet:
+    ; } ******GET[
+  Description:
+    High-entropy string detected (entropy: 4.51). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0082)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\ShopController.java:62
+  Snippet:
+    ) ******e =
+  Description:
+    High-entropy string detected (entropy: 4.50). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0083)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\ShopController.java:75
+  Snippet:
+    ) ******Map(
+  Description:
+    High-entropy string detected (entropy: 4.52). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0084)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\ShopController.java:104
+  Snippet:
+    ); ******(),
+  Description:
+    High-entropy string detected (entropy: 4.69). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0085)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\ShopController.java:116
+  Snippet:
+    ) ******.of(
+  Description:
+    High-entropy string detected (entropy: 4.69). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+[MEDIUM] Possible secret detected (high entropy) (SEC-0086)
+  Module: Secrets | Rule: ENTROPY001 | CWE: CWE-798 | OWASP: A07:2021-Identification and Authentication Failures | Confidence: MEDIUM
+  File: codebuster\test\ShopController.java:189
+  Snippet:
+    ) ******ist(
+  Description:
+    High-entropy string detected (entropy: 4.53). This might be a secret.
+  Remediation:
+    Verify if this is a secret and move it to secure storage.
+
+================================================================================
+SCA Findings
+================================================================================
+
+[CRITICAL] pyyaml - PyYAML arbitrary code execution (SCA-0004)
+  Module: SCA | Rule: CVE-2020-14343 | CWE: CWE-502 | CVE: CVE-2020-14343 | CVSS: 9.8 | Confidence: HIGH
+  File: codebuster\test\requirements.txt
+  Description:
+    Vulnerable dependency: pyyaml 3.13. PyYAML arbitrary code execution
+  Remediation:
+    Update pyyaml to version 5.4 or later.
+
+[CRITICAL] pillow - Pillow ImageMath eval RCE (SCA-0005)
+  Module: SCA | Rule: CVE-2022-22817 | CWE: CWE-94 | CVE: CVE-2022-22817 | CVSS: 9.8 | Confidence: HIGH
+  File: codebuster\test\requirements.txt
+  Description:
+    Vulnerable dependency: pillow 5.2.0. Pillow ImageMath eval RCE
+  Remediation:
+    Update pillow to version 9.0.1 or later.
+
+[CRITICAL] celery - Celery pickle RCE (SCA-0006)
+  Module: SCA | Rule: CVE-2021-23727 | CWE: CWE-502 | CVE: CVE-2021-23727 | CVSS: 9.8 | Confidence: HIGH
+  File: codebuster\test\requirements.txt
+  Description:
+    Vulnerable dependency: celery 4.4.0. Celery pickle RCE
+  Remediation:
+    Update celery to version 5.2.2 or later.
+
+[CRITICAL] lodash - lodash prototype pollution (SCA-0007)
+  Module: SCA | Rule: CVE-2019-10744 | CWE: CWE-1321 | CVE: CVE-2019-10744 | CVSS: 9.1 | Confidence: HIGH
+  File: codebuster\test\package.json
+  Description:
+    Vulnerable dependency: lodash 4.17.1. lodash prototype pollution
+  Remediation:
+    Update lodash to version 4.17.12 or later.
+
+[CRITICAL] ejs - ejs template injection RCE (SCA-0008)
+  Module: SCA | Rule: CVE-2022-29078 | CWE: CWE-94 | CVE: CVE-2022-29078 | CVSS: 9.8 | Confidence: HIGH
+  File: codebuster\test\package.json
+  Description:
+    Vulnerable dependency: ejs 3.1.5. ejs template injection RCE
+  Remediation:
+    Update ejs to version 3.1.7 or later.
+
+[CRITICAL] vm2 - vm2 sandbox escape via Promise (SCA-0009)
+  Module: SCA | Rule: CVE-2023-37466 | CWE: CWE-265 | CVE: CVE-2023-37466 | CVSS: 9.8 | Confidence: HIGH
+  File: codebuster\test\package.json
+  Description:
+    Vulnerable dependency: vm2 3.9.10. vm2 sandbox escape via Promise
+  Remediation:
+    Update vm2 to version 3.9.19 or later.
+
+[HIGH] django - Django SQL injection via QuerySet.order_by() (SCA-0001)
+  Module: SCA | Rule: CVE-2021-35042 | CWE: CWE-89 | CVE: CVE-2021-35042 | CVSS: 7.5 | Confidence: HIGH
+  File: codebuster\test\requirements.txt
+  Description:
+    Vulnerable dependency: django 2.2.0. Django SQL injection via
+    QuerySet.order_by()
+  Remediation:
+    Update django to version 3.2.5,3.1.14,2.2.24 or later.
+
+[MEDIUM] django - Django open redirect vulnerability (SCA-0002)
+  Module: SCA | Rule: CVE-2022-22818 | CWE: CWE-601 | CVE: CVE-2022-22818 | CVSS: 6.1 | Confidence: HIGH
+  File: codebuster\test\requirements.txt
+  Description:
+    Vulnerable dependency: django 2.2.0. Django open redirect vulnerability
+  Remediation:
+    Update django to version 4.0.2,3.2.13 or later.
+
+[MEDIUM] flask - Flask session cookie vulnerability (SCA-0003)
+  Module: SCA | Rule: CVE-2018-1000656 | CWE: CWE-384 | CVE: CVE-2018-1000656 | CVSS: 6.1 | Confidence: HIGH
+  File: codebuster\test\requirements.txt
+  Description:
+    Vulnerable dependency: flask 0.12.2. Flask session cookie vulnerability
+  Remediation:
+    Update flask to version 1.0 or later.
+
+================================================================================
+SCAN SUMMARY
+================================================================================
+
+Severity Distribution:
+  CRITICAL ######### 38
+  HIGH     ######### 36
+  MEDIUM   #################### 78
+  LOW       0
+  INFO      0
+
+Total Findings: 152
+Modules Run: SAST, Secrets, SCA
+Time Elapsed: 1.19s

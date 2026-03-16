@@ -1,0 +1,258 @@
+rules:
+- id: SQL007
+  title: PHP mysqli_query with user input
+  sev: HIGH
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: mysqli_query() with string concatenation allows SQL injection.
+  fix: Use prepared statements with mysqli_prepare() and mysqli_stmt_bind_param().
+  langs:
+  - php
+  pattern: mysqli_query\s*\(\s*\$.*,\s*['\"].*\.\s*\$.*['\"]
+  references:
+  - https://cwe.mitre.org/data/definitions/89.html
+  examples:
+  - mysqli_query($conn, 'SELECT * FROM users WHERE id = ' . $user_id)
+- id: CMD007
+  title: PHP exec() with user input
+  sev: HIGH
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: exec() executes shell commands and is vulnerable to command injection.
+  fix: Use escapeshellarg() and escapeshellcmd() or avoid exec() entirely.
+  langs:
+  - php
+  pattern: \bexec\s*\(
+  references:
+  - https://cwe.mitre.org/data/definitions/78.html
+  examples:
+  - exec('rm ' . $filename)
+- id: CMD008
+  title: PHP system() with user input
+  sev: HIGH
+  cwe: CWE-78
+  owasp: A03:2021-Injection
+  desc: system() executes shell commands and is vulnerable to command injection.
+  fix: Use escapeshellarg() and escapeshellcmd() or avoid system() entirely.
+  langs:
+  - php
+  pattern: \bsystem\s*\(
+  references:
+  - https://cwe.mitre.org/data/definitions/78.html
+  examples:
+  - system('ping ' . $host)
+- id: DESER004
+  title: PHP unserialize() with user input
+  sev: HIGH
+  cwe: CWE-502
+  owasp: A08:2021-Software and Data Integrity Failures
+  desc: unserialize() can execute arbitrary code when deserializing untrusted data.
+  fix: Use json_decode() or validate input before unserialize().
+  langs:
+  - php
+  pattern: unserialize\s*\(
+  references:
+  - https://cwe.mitre.org/data/definitions/502.html
+  examples:
+  - unserialize($_POST['data'])
+- id: XSS004
+  title: PHP echo without escaping
+  sev: HIGH
+  cwe: CWE-79
+  owasp: A03:2021-Injection
+  desc: echo with user input without escaping allows XSS attacks.
+  fix: Use htmlspecialchars() or htmlentities() to escape output.
+  langs:
+  - php
+  pattern: echo\s+\$_\w+
+  references:
+  - https://cwe.mitre.org/data/definitions/79.html
+  examples:
+  - echo $_GET['name'];
+- id: SAST-PHP-RFI-001
+  sev: CRITICAL
+  title: Remote file inclusion
+  cwe: CWE-98
+  owasp: A03:2021
+  desc: include/require with user input loads remote files
+  fix: Validate path against allowlist
+  langs:
+  - php
+  pattern: (?:include|require)(?:_once)?\s*\(\s*\$_(?:GET|POST|REQUEST|COOKIE)
+  neg: ''
+- id: SAST-PHP-RFI-002
+  sev: CRITICAL
+  title: include with variable
+  cwe: CWE-98
+  owasp: A03:2021
+  desc: include with variable could load arbitrary files
+  fix: 'Use allowlist: $allowed=[''home'',''about'']; if(in_array($p,$allowed))'
+  langs:
+  - php
+  pattern: (?:include|require)(?:_once)?\s*\(\s*\$(?!_SERVER)
+  neg: ''
+- id: SAST-PHP-INJECT-001
+  sev: CRITICAL
+  title: extract() from request
+  cwe: CWE-621
+  owasp: A03:2021
+  desc: extract($_REQUEST) overwrites any local var
+  fix: Never use extract on user input
+  langs:
+  - php
+  pattern: extract\s*\(\s*\$_(?:REQUEST|GET|POST|COOKIE)
+  neg: ''
+- id: SAST-PHP-INJECT-002
+  sev: CRITICAL
+  title: Variable variable injection
+  cwe: CWE-621
+  owasp: A03:2021
+  desc: $$_GET creates arbitrary PHP variables
+  fix: Never use variable variables with user input
+  langs:
+  - php
+  pattern: \$\$_(?:GET|POST|REQUEST|COOKIE)
+  neg: ''
+- id: SAST-PHP-INJECT-003
+  sev: CRITICAL
+  title: eval() on user input
+  cwe: CWE-94
+  owasp: A03:2021
+  desc: eval() executes arbitrary PHP code
+  fix: Never use eval on user data
+  langs:
+  - php
+  pattern: \beval\s*\(\s*\$_(?:GET|POST|REQUEST)
+  neg: ''
+- id: SAST-PHP-INJECT-004
+  sev: CRITICAL
+  title: preg_replace /e modifier
+  cwe: CWE-94
+  owasp: A03:2021
+  desc: /e modifier evaluates replacement as PHP code
+  fix: Use preg_replace_callback() instead
+  langs:
+  - php
+  pattern: preg_replace\s*\(\s*[\"']/.*?/e[\"']
+  neg: ''
+- id: SAST-PHP-INJECT-005
+  sev: CRITICAL
+  title: assert() as code execution
+  cwe: CWE-94
+  owasp: A03:2021
+  desc: assert() with string executes PHP code
+  fix: Never pass user data to assert()
+  langs:
+  - php
+  pattern: assert\s*\(\s*\$_(?:GET|POST|REQUEST)
+  neg: ''
+- id: SAST-PHP-DESER-001
+  sev: CRITICAL
+  title: unserialize user input
+  cwe: CWE-502
+  owasp: A08:2021
+  desc: unserialize enables object injection
+  fix: Use json_decode() instead
+  langs:
+  - php
+  pattern: unserialize\s*\(\s*\$_(?:GET|POST|REQUEST|COOKIE)
+  neg: ''
+- id: SAST-PHP-SQL-001
+  sev: CRITICAL
+  title: mysqli_query injection
+  cwe: CWE-89
+  owasp: A03:2021
+  desc: mysqli_query with concat
+  fix: Use prepared statements with bind_param
+  langs:
+  - php
+  pattern: mysqli_query\s*\(.*\$_(?:GET|POST|REQUEST)
+  neg: ''
+- id: SAST-PHP-SQL-002
+  sev: CRITICAL
+  title: PDO query injection
+  cwe: CWE-89
+  owasp: A03:2021
+  desc: PDO::query with concat
+  fix: Use $pdo->prepare()->execute([$id])
+  langs:
+  - php
+  pattern: \$(?:pdo|db|conn)->query\s*\(.*\$_(?:GET|POST|REQUEST)
+  neg: ''
+- id: SAST-PHP-XSS-001
+  sev: HIGH
+  title: echo without escaping
+  cwe: CWE-79
+  owasp: A03:2021
+  desc: Echoing user input without HTML escaping
+  fix: Use htmlspecialchars($var,ENT_QUOTES,'UTF-8')
+  langs:
+  - php
+  pattern: echo\s+\$_(?:GET|POST|REQUEST|COOKIE)
+  neg: htmlspecialchars|htmlentities|strip_tags
+- id: SAST-PHP-MISC-001
+  sev: HIGH
+  title: mail() header injection
+  cwe: CWE-93
+  owasp: A03:2021
+  desc: CRLF in email injects headers
+  fix: Validate with filter_var($email,FILTER_VALIDATE_EMAIL)
+  langs:
+  - php
+  pattern: mail\s*\(\s*\$_(?:GET|POST|REQUEST)
+  neg: filter_var.*FILTER_VALIDATE_EMAIL
+- id: SAST-PHP-MISC-002
+  sev: HIGH
+  title: Session fixation
+  cwe: CWE-384
+  owasp: A07:2021
+  desc: session_id from user input
+  fix: Never accept session IDs from user input
+  langs:
+  - php
+  pattern: session_id\s*\(\s*\$_(?:GET|POST|REQUEST|COOKIE)
+  neg: ''
+- id: SAST-PHP-MISC-003
+  sev: HIGH
+  title: SSRF via file_get_contents
+  cwe: CWE-918
+  owasp: A10:2021
+  desc: file_get_contents with user URL
+  fix: Validate URL scheme and domain
+  langs:
+  - php
+  pattern: file_get_contents\s*\(\s*\$_(?:GET|POST|REQUEST)
+  neg: ''
+- id: SAST-PHP-MISC-004
+  sev: MEDIUM
+  title: MD5 password hashing
+  cwe: CWE-916
+  owasp: A02:2021
+  desc: MD5 is not a password hash
+  fix: Use password_hash($pass,PASSWORD_BCRYPT)
+  langs:
+  - php
+  pattern: md5\s*\(\s*\$_?(?:POST|password|pass|pwd)
+  neg: ''
+- id: SAST-PHP-MISC-005
+  sev: HIGH
+  title: PHP type juggling
+  cwe: CWE-843
+  owasp: A03:2021
+  desc: Loose == with 0 — any string equals 0
+  fix: Use strict === always
+  langs:
+  - php
+  pattern: ==\s*0\b|0\s*==\s*\$
+  neg: ===
+- id: SAST-PHP-MISC-006
+  sev: HIGH
+  title: Open redirect header()
+  cwe: CWE-601
+  owasp: A01:2021
+  desc: header(Location:) with user URL
+  fix: Validate URL is relative or matches trusted domain
+  langs:
+  - php
+  pattern: header\s*\(\s*['\"]Location\s*:\s*['\"]?\s*\.\s*\$
+  neg: ''

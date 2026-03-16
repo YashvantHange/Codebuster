@@ -1,0 +1,158 @@
+rules:
+- id: SQL010
+  title: C# SqlCommand with string concatenation
+  sev: HIGH
+  cwe: CWE-89
+  owasp: A03:2021-Injection
+  desc: SqlCommand with string concatenation allows SQL injection.
+  fix: Use SqlCommand with parameters (@param) or Entity Framework parameterized queries.
+  langs:
+  - csharp
+  pattern: SqlCommand\s*\(\s*['\"].*\+.*['\"]
+  references:
+  - https://cwe.mitre.org/data/definitions/89.html
+  examples:
+  - new SqlCommand("SELECT * FROM users WHERE id = " + userId)
+- id: SAST-CS-SQL-001
+  sev: CRITICAL
+  title: SqlCommand string concat
+  cwe: CWE-89
+  owasp: A03:2021
+  desc: SqlCommand with string concat
+  fix: 'Use SqlParameter: cmd.Parameters.AddWithValue(''@id'',val)'
+  langs:
+  - csharp
+  pattern: new\s+SqlCommand\s*\(.*\+
+  neg: SqlParameter|AddWithValue
+- id: SAST-CS-SQL-002
+  sev: CRITICAL
+  title: EF ExecuteSqlRaw injection
+  cwe: CWE-89
+  owasp: A03:2021
+  desc: ExecuteSqlRaw/FromSqlRaw with concat
+  fix: Use FromSqlInterpolated which auto-parameterizes
+  langs:
+  - csharp
+  pattern: (?:ExecuteSqlRaw|FromSqlRaw)\s*\(.*\+
+  neg: ''
+- id: SAST-CS-DESER-001
+  sev: CRITICAL
+  title: BinaryFormatter deserialization
+  cwe: CWE-502
+  owasp: A08:2021
+  desc: BinaryFormatter — permanently deprecated, RCE risk
+  fix: Use System.Text.Json instead
+  langs:
+  - csharp
+  pattern: new\s+BinaryFormatter\s*\(\s*\)
+  neg: ''
+- id: SAST-CS-DESER-002
+  sev: HIGH
+  title: JSON TypeNameHandling All
+  cwe: CWE-502
+  owasp: A08:2021
+  desc: TypeNameHandling.All allows arbitrary types
+  fix: Use TypeNameHandling.None
+  langs:
+  - csharp
+  pattern: TypeNameHandling\.(?:All|Auto|Objects)
+  neg: TypeNameHandling\.None
+- id: SAST-CS-XSS-001
+  sev: HIGH
+  title: Response.Write with user input
+  cwe: CWE-79
+  owasp: A03:2021
+  desc: Writing user input directly to response
+  fix: Use HttpUtility.HtmlEncode() before writing
+  langs:
+  - csharp
+  pattern: Response\.Write\s*\(.*(?:Request|QueryString|Form|Params)
+  neg: HtmlEncode|HtmlAttributeEncode
+- id: SAST-CS-XSS-002
+  sev: HIGH
+  title: Razor Html.Raw with user data
+  cwe: CWE-79
+  owasp: A03:2021
+  desc: '@Html.Raw() renders without encoding'
+  fix: Use @Model.Property which auto-encodes
+  langs:
+  - csharp
+  pattern: Html\.Raw\s*\(.*(?:Request|Model\.|user|input|param)
+  neg: ''
+- id: SAST-CS-PATH-001
+  sev: HIGH
+  title: Path.Combine traversal
+  cwe: CWE-22
+  owasp: A01:2021
+  desc: Path.Combine with user input allows traversal
+  fix: Use Path.GetFullPath + StartsWith check
+  langs:
+  - csharp
+  pattern: Path\.Combine\s*\(.*(?:Request|QueryString|Form|Params)
+  neg: GetFullPath|StartsWith
+- id: SAST-CS-REDIRECT-001
+  sev: HIGH
+  title: Response.Redirect with user URL
+  cwe: CWE-601
+  owasp: A01:2021
+  desc: Redirect to user-controlled URL
+  fix: Use Url.IsLocalUrl() check before redirect
+  langs:
+  - csharp
+  pattern: Response\.Redirect\s*\(.*(?:Request|QueryString|Form)
+  neg: IsLocalUrl
+- id: SAST-CS-XXE-001
+  sev: HIGH
+  title: XmlDocument XXE
+  cwe: CWE-611
+  owasp: A05:2021
+  desc: XmlDocument resolves external entities by default
+  fix: Set XmlResolver=null
+  langs:
+  - csharp
+  pattern: new\s+XmlDocument\s*\(\s*\)
+  neg: XmlResolver\s*=\s*null|ProhibitDtd
+- id: SAST-CS-CRYPTO-001
+  sev: HIGH
+  title: MD5 in .NET
+  cwe: CWE-328
+  owasp: A02:2021
+  desc: MD5.Create() is broken
+  fix: Use SHA256; bcrypt/PBKDF2 for passwords
+  langs:
+  - csharp
+  pattern: MD5\.Create\s*\(\s*\)
+  neg: ''
+- id: SAST-CS-CRYPTO-002
+  sev: HIGH
+  title: DES cipher in .NET
+  cwe: CWE-327
+  owasp: A02:2021
+  desc: DES/TripleDES are weak
+  fix: Use AesGcm or AesCcm
+  langs:
+  - csharp
+  pattern: (?:DES|TripleDES)\.Create\s*\(\s*\)
+  neg: ''
+- id: SAST-CS-LDAP-001
+  sev: HIGH
+  title: LDAP injection
+  cwe: CWE-90
+  owasp: A03:2021
+  desc: DirectorySearcher with user input concat
+  fix: Use LdapFilterValue.Escape() to sanitize
+  langs:
+  - csharp
+  pattern: new DirectorySearcher\s*\(.*(?:Request|QueryString|Form)\s*\[.*\+
+  neg: Escape\(
+- id: SAST-CS-MASS-001
+  sev: HIGH
+  title: Mass assignment in ASP.NET
+  cwe: CWE-915
+  owasp: A01:2021
+  desc: Model binding without [Bind(Exclude=)]
+  fix: Add [Bind(Include=)] attribute listing permitted fields
+  langs:
+  - csharp
+  pattern: \[HttpPost\]\s*public.*Action.*\(\s*\w+\s+\w+\s*\)(?!.*Bind)
+  neg: \[Bind\(

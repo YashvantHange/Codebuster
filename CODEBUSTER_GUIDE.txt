@@ -1,0 +1,824 @@
+================================================================================
+                    CODEBUSTER - COMPLETE USER GUIDE
+                    Version 2.0.0 - Command Reference
+================================================================================
+
+TABLE OF CONTENTS
+-----------------
+1. Installation
+2. Basic Usage
+3. Command-Line Options
+4. Scan Techniques
+5. Output Formats
+6. Examples
+7. Advanced Features
+8. Troubleshooting
+
+================================================================================
+1. INSTALLATION
+================================================================================
+
+Install from source:
+    pip install .
+
+Or run directly without installation:
+    python -m codebuster <target>
+    python codebuster/cli.py <target>
+
+Requirements:
+    - Python 3.8 or higher
+    - No external dependencies required (uses standard library)
+    - Optional dependencies for enhanced performance:
+      * requests (for better HTTP handling)
+      * lxml, beautifulsoup4 (for HTML parsing)
+      * pyyaml (for YAML config files)
+      * tqdm (for progress bars)
+      * colorama (for Windows color support)
+      * regex (for advanced regex patterns)
+      * aiohttp (for async DAST scanning)
+
+================================================================================
+2. BASIC USAGE
+================================================================================
+
+Codebuster automatically detects what type of target you're scanning:
+
+    codebuster app.py                    # File → SAST + Secrets + SCA
+    codebuster ./myproject               # Directory → SAST + Secrets + SCA
+    codebuster http://localhost:8080     # URL → DAST + Nuclei
+    codebuster ./src http://localhost    # Both → All 5 modules
+
+The tool works like Nmap - one command scans everything automatically.
+
+================================================================================
+3. COMMAND-LINE OPTIONS
+================================================================================
+
+POSITIONAL ARGUMENTS
+--------------------
+    targets              Files, directories, or URLs to scan
+                         Can specify multiple targets
+
+SCAN TECHNIQUE FLAGS (Nmap-style -sX flags)
+-------------------------------------------
+    -sS, --sast          SAST scan only (Static Application Security Testing)
+                         Scans source code for vulnerabilities
+
+    -sC, --secrets       Secrets scan only
+                         Scans for hardcoded credentials and API keys
+
+    -sD, --sca           SCA scan only (Software Composition Analysis)
+                         Scans dependency manifests for known CVEs
+
+    -sW, --dast          DAST scan only (Dynamic Application Security Testing)
+                         Requires URL target - scans running web applications
+
+    -sN, --nuclei        Nuclei scan only (Template-based scanner)
+                         Requires URL target - runs vulnerability templates
+
+    -sA, --all           All applicable scans
+                         Runs all modules that match the target type
+
+    -A, --aggressive     Aggressive mode
+                         All modules + maximum verbosity (verbosity=2)
+
+TIMING OPTIONS
+--------------
+    -T <1-5>             Timing template (affects DAST/Nuclei speed)
+                         1 = Sneaky    (10 pages, 15s timeout) - Slowest
+                         2 = Polite    (25 pages, 10s timeout)
+                         3 = Normal    (50 pages, 8s timeout)  - Default
+                         4 = Aggressive (100 pages, 5s timeout)
+                         5 = Insane    (200 pages, 3s timeout) - Fastest
+
+OUTPUT FORMATS
+--------------
+    -oH, --output-html FILE
+                         Generate interactive HTML report
+                         Dark-themed with filters and charts
+
+    -oJ, --output-json FILE
+                         Generate JSON report
+                         Machine-readable format for CI/CD
+
+    -oS, --output-sarif FILE
+                         Generate SARIF 2.1.0 report
+                         Compatible with GitHub Advanced Security
+
+    -oN, --output-markdown FILE
+                         Generate Markdown report
+                         For documentation and wikis
+
+    -oA, --output-all BASE
+                         Generate all formats at once
+                         Creates: BASE.html, BASE.json, BASE.sarif
+
+FILTERING OPTIONS
+-----------------
+    --min-severity LEVEL
+                         Minimum severity to report
+                         Options: CRITICAL, HIGH, MEDIUM, LOW, INFO
+                         Default: LOW
+
+    --fail-on LEVEL      Exit with code 1 if findings >= this severity
+                         Useful for CI/CD pipelines
+                         Options: CRITICAL, HIGH, MEDIUM, LOW, INFO
+
+    --exclude MODULE     Skip specific modules
+                         Can specify multiple: --exclude sca --exclude secrets
+                         Options: SAST, DAST, SCA, Secrets, Nuclei
+
+NUCLEI/DAST OPTIONS
+-------------------
+    --script CATEGORY    Nuclei script category
+                         Options: vuln, discovery, auth, default, exploit,
+                                  safe, intrusive, all
+
+    --script-args TAGS   Comma-separated Nuclei tags
+                         Example: --script-args cve,rce,sqli
+
+    --passive            DAST passive scan only (no active testing)
+
+SECRETS OPTIONS
+---------------
+    --no-git             Skip git history scanning
+                         By default, scans commit history for secrets
+
+GENERAL OPTIONS
+---------------
+    --max-size KB        Maximum file size to scan in KB
+                         Default: 300 KB
+                         Larger files are skipped
+
+    --no-banner          Suppress ASCII banner on startup
+
+    --no-color           Disable colored output
+                         Useful for logging or CI/CD
+
+    -v, --verbosity      Increase verbosity (can use multiple times)
+                         -v    = Show file-by-file progress
+                         -vv   = Show detailed scan information
+                         -vvv  = Maximum verbosity
+
+    --stats              Show per-file finding counts
+
+    --list-rules         List all SAST and secret rules, then exit
+
+    --list-scripts       List Nuclei script categories, then exit
+
+    --version            Show version and exit
+
+    -h, --help           Show help message and exit
+
+DEEP SCANNING OPTIONS
+---------------------
+    --deep               Enable deep taint analysis (SAST only)
+                         Performs cross-file data flow tracking
+                         Slower but more accurate
+
+    --show-taint-paths   Display full taint propagation paths
+                         Shows how user input flows to dangerous sinks
+
+    -j, --jobs N         Number of parallel jobs for SAST
+                         0 = Auto (use all CPU cores)
+                         Default: 1 (sequential)
+
+CONFIGURATION OPTIONS
+---------------------
+    --config FILE        Specify configuration file (YAML or JSON)
+                         Default: ~/.codebuster/config.yaml
+
+    --custom-rules DIR   Custom rules directory
+                         Loads additional rules from YAML/JSON files
+
+DAST ENHANCEMENT OPTIONS
+------------------------
+    --rate-limit N       DAST requests per second
+                         0 = No limit
+                         Default: 10 req/s
+
+    --user-agent STRING  Custom user-agent string
+                         Default: "Codebuster/2.0.0"
+
+    --proxy URL          Proxy URL for DAST requests
+                         Format: http://proxy:port or https://proxy:port
+
+    --auth-type TYPE     Authentication type
+                         Options: basic, bearer, apikey
+
+    --auth-user USER     Authentication username (for basic auth)
+
+    --auth-pass PASS     Authentication password (for basic auth)
+
+    --auth-token TOKEN   Authentication token (for bearer/apikey)
+
+================================================================================
+4. SCAN TECHNIQUES EXPLAINED
+================================================================================
+
+SAST (-sS)
+----------
+Static Application Security Testing analyzes source code without executing it.
+- Scans security rules for multiple vulnerability classes
+- Supports multiple languages (Python, JavaScript, Java, Go, PHP, Ruby, C/C++, etc.)
+- Detects: SQL injection, command injection, path traversal, hardcoded secrets,
+          weak cryptography, insecure deserialization, XSS, SSRF, XXE, and more
+- Deep analysis: Taint tracking across files and functions (with --deep flag)
+
+SECRETS (-sC)
+-------------
+Scans for hardcoded credentials and API keys.
+- Detection patterns for cloud providers, payment systems, databases
+- Entropy analysis for generic secret detection
+- Git history scanning (unless --no-git)
+- Automatic secret redaction in output
+
+SCA (-sD)
+---------
+Software Composition Analysis checks dependencies for known vulnerabilities.
+- Embedded CVE database with verified CVEs
+- Supports 13 manifest formats (requirements.txt, package.json, pom.xml, etc.)
+- Covers 7 ecosystems: PyPI, NPM, Maven, Go, Rubygems, Cargo, Composer
+- Shows CVSS scores, affected/fixed versions, and remediation
+
+DAST (-sW)
+----------
+Dynamic Application Security Testing scans running web applications.
+- Crawls web pages and discovers forms
+- Passive scanning: Security headers, cookies, CORS, clickjacking
+- Active scanning: SQL injection, XSS, LFI, open redirect, CSRF
+- Nikto-style path scanning (60+ dangerous paths)
+- SSL/TLS configuration checking
+- Requires URL target
+
+NUCLEI (-sN)
+------------
+Template-based vulnerability scanner.
+- 60+ vulnerability templates
+- Detects: Exposed panels, CVEs, misconfigurations, default credentials
+- Tech fingerprinting
+- Requires URL target
+
+================================================================================
+5. OUTPUT FORMATS
+================================================================================
+
+CONSOLE OUTPUT (Default)
+-------------------------
+- Color-coded severity badges
+- Structured finding format with all details
+- Module grouping (SAST, Secrets, SCA, DAST, Nuclei)
+- Summary statistics with bar charts
+- Nmap-style progress information
+
+HTML REPORT (-oH)
+-----------------
+- Dark-themed interactive report
+- Severity distribution charts
+- Filterable by severity and module
+- Finding cards with full details
+- Taint path visualization
+- Self-contained single file
+
+JSON REPORT (-oJ)
+-----------------
+- Machine-readable format
+- Full structured data
+- Perfect for CI/CD pipelines
+- SIEM integration
+- Custom dashboard creation
+
+SARIF REPORT (-oS)
+------------------
+- SARIF 2.1.0 format
+- GitHub Advanced Security compatible
+- VS Code SARIF viewer support
+- JetBrains IDE integration
+- Azure DevOps compatible
+
+MARKDOWN REPORT (-oN)
+---------------------
+- Summary table
+- Per-finding sections
+- GitHub README compatible
+- Documentation-friendly
+
+ALL FORMATS (-oA)
+-----------------
+Generates all formats at once:
+    codebuster ./src -oA scan_results
+    # Creates: scan_results.html, scan_results.json, scan_results.sarif
+
+================================================================================
+6. EXAMPLES
+================================================================================
+
+BASIC SCANS
+-----------
+    # Scan a single file
+    codebuster app.py
+
+    # Scan a directory
+    codebuster ./myproject
+
+    # Scan a web application
+    codebuster http://localhost:8080
+
+    # Scan both code and web app
+    codebuster ./src http://localhost:8080
+
+SCAN TECHNIQUES
+---------------
+    # SAST only
+    codebuster -sS ./src
+
+    # Secrets only
+    codebuster -sC ./src
+
+    # SCA only (dependency CVEs)
+    codebuster -sD .
+
+    # DAST only (web scan)
+    codebuster -sW http://target.com
+
+    # Nuclei only (templates)
+    codebuster -sN http://target.com
+
+    # All applicable modules
+    codebuster -sA ./src
+
+    # Aggressive mode (all + verbose)
+    codebuster -A ./src
+
+TIMING CONTROL
+--------------
+    # Slow and careful (for production)
+    codebuster -T1 http://target.com
+
+    # Normal speed (default)
+    codebuster -T3 http://target.com
+
+    # Fast scanning
+    codebuster -T5 http://target.com
+
+OUTPUT FORMATS
+--------------
+    # HTML report
+    codebuster ./src -oH report.html
+
+    # JSON report
+    codebuster ./src -oJ report.json
+
+    # SARIF report (for GitHub)
+    codebuster ./src -oS results.sarif
+
+    # Markdown report
+    codebuster ./src -oN report.md
+
+    # All formats
+    codebuster ./src -oA scan_results
+
+FILTERING
+---------
+    # Only show HIGH and CRITICAL
+    codebuster ./src --min-severity HIGH
+
+    # Exit with error if CRITICAL found (CI/CD)
+    codebuster ./src --fail-on CRITICAL
+
+    # Skip SCA module
+    codebuster ./src --exclude sca
+
+    # Skip multiple modules
+    codebuster ./src --exclude sca --exclude secrets
+
+NUCLEI SCRIPTS
+--------------
+    # CVE templates only
+    codebuster -sN --script vuln http://target.com
+
+    # Discovery templates (panels, misconfigs)
+    codebuster -sN --script discovery http://target.com
+
+    # Default credentials
+    codebuster -sN --script auth http://target.com
+
+    # All templates
+    codebuster -sN --script all http://target.com
+
+    # Custom tags
+    codebuster -sN --script-args cve,rce,sqli http://target.com
+
+VERBOSITY
+---------
+    # Show file-by-file progress
+    codebuster ./src -v
+
+    # Detailed information
+    codebuster ./src -vv
+
+    # Maximum verbosity
+    codebuster ./src -vvv
+
+DEEP SCANNING
+-------------
+    # Enable taint analysis
+    codebuster ./src --deep
+
+    # Show taint paths in output
+    codebuster ./src --deep --show-taint-paths
+
+    # Parallel scanning (4 jobs)
+    codebuster ./src -j 4
+
+    # Auto-detect CPU cores
+    codebuster ./src -j 0
+
+DAST WITH AUTHENTICATION
+-------------------------
+    # Basic authentication
+    codebuster -sW --auth-type basic --auth-user admin --auth-pass secret http://target.com
+
+    # Bearer token
+    codebuster -sW --auth-type bearer --auth-token abc123 http://target.com
+
+    # API key
+    codebuster -sW --auth-type apikey --auth-token x-api-key-value http://target.com
+
+    # With proxy
+    codebuster -sW --proxy http://proxy:8080 http://target.com
+
+    # Rate limiting
+    codebuster -sW --rate-limit 5 http://target.com
+
+CONFIGURATION
+-------------
+    # Use custom config file
+    codebuster ./src --config ~/.codebuster/config.yaml
+
+    # Custom rules directory
+    codebuster ./src --custom-rules ~/.codebuster/rules
+
+CI/CD INTEGRATION
+-----------------
+    # GitHub Actions example
+    pip install .
+    codebuster ./src -oS results.sarif --fail-on HIGH
+    # Then use upload-sarif action
+
+    # GitLab CI example
+    pip install . && codebuster ./src -oJ report.json --fail-on CRITICAL
+
+    # Exit code 1 if CRITICAL found
+    codebuster ./src --fail-on CRITICAL
+
+COMBINED EXAMPLES
+-----------------
+    # Full scan with HTML report, high severity only, verbose
+    codebuster ./src http://localhost -oH report.html --min-severity HIGH -v
+
+    # Deep SAST scan with parallel jobs and SARIF output
+    codebuster -sS ./src --deep -j 4 -oS results.sarif
+
+    # DAST with authentication, rate limiting, and custom user-agent
+    codebuster -sW --auth-type basic --auth-user admin --auth-pass pass \
+               --rate-limit 10 --user-agent "MyScanner/1.0" http://target.com
+
+================================================================================
+7. ADVANCED FEATURES
+================================================================================
+
+CONFIGURATION FILES
+-------------------
+Codebuster supports YAML/JSON configuration files. Default location:
+    ~/.codebuster/config.yaml
+
+Example config.yaml:
+    rules:
+      custom_rules_dir: "~/.codebuster/rules"
+      severity_overrides:
+        SQL001: "CRITICAL"  # Override default severity
+      disabled_rules:
+        - "SQL002"          # Disable specific rule
+
+    scanning:
+      max_file_size_kb: 300
+      parallel_jobs: 0      # 0 = auto
+      deep_analysis: false
+
+    dast:
+      rate_limit: 10
+      user_agent: "Codebuster/2.0.0"
+      proxy: "http://proxy:8080"
+      auth:
+        type: "basic"
+        username: "user"
+        password: "pass"
+
+    suppression:
+      file: "~/.codebuster/suppressions.yaml"
+      enabled: true
+
+    history:
+      database: "~/.codebuster/history.db"
+      enabled: true
+
+Config file precedence:
+    1. CLI arguments (highest priority)
+    2. Project config (.codebuster.yaml in project root)
+    3. User config (~/.codebuster/config.yaml)
+    4. Defaults (lowest priority)
+
+CUSTOM RULES
+------------
+Create custom rules in YAML or JSON format:
+
+Example rule file: ~/.codebuster/rules/custom_sast.yaml
+    rules:
+      - id: "CUSTOM001"
+        title: "Custom vulnerability pattern"
+        sev: "HIGH"
+        cwe: "CWE-XXX"
+        owasp: "A03:2021-Injection"
+        desc: "Description of the vulnerability"
+        fix: "How to fix it"
+        langs: ["python", "javascript"]
+        pattern: "dangerous_function\\(.*\\)"
+
+Load custom rules:
+    codebuster ./src --custom-rules ~/.codebuster/rules
+
+DEEP TAINT ANALYSIS
+-------------------
+With --deep flag, Codebuster performs cross-file data flow analysis:
+
+    codebuster ./src --deep --show-taint-paths
+
+This tracks user input from sources (HTTP requests, file reads, etc.)
+through function calls, assignments, and string operations until it reaches
+dangerous sinks (SQL execution, command execution, etc.).
+
+Example taint path output:
+    [SOURCE] app.py:12  request.GET['id'] → variable: user_id
+    [ASSIGN] app.py:15  sql = 'SELECT...' + user_id → variable: sql
+    [SINK]   app.py:18  cursor.execute(sql) ← CRITICAL SQL injection
+
+PARALLEL SCANNING
+-----------------
+Speed up SAST scans with parallel processing:
+
+    codebuster ./src -j 4        # Use 4 parallel jobs
+    codebuster ./src -j 0        # Auto-detect CPU cores
+
+This significantly speeds up scanning large codebases.
+
+SUPPRESSION SYSTEM
+------------------
+Suppress false positives using suppression files:
+
+Example: ~/.codebuster/suppressions.yaml
+    suppressions:
+      - id: "SQL001"
+        reason: "False positive - using parameterized queries"
+        file: "app/db.py"
+        line: 42
+
+      - pattern:
+          rule_id: "SEC001"
+          file_pattern: "**/test_*.py"
+        reason: "Test files contain example secrets"
+
+Enable suppressions:
+    codebuster ./src --suppress --suppression-file suppressions.yaml
+
+INCREMENTAL SCANNING
+--------------------
+Track scan history and show only new findings:
+
+    codebuster ./src --diff              # Show only new findings vs last scan
+    codebuster ./src --baseline SCAN_ID  # Use specific scan as baseline
+    codebuster ./src --changed-only      # Only scan changed files
+
+Scan history is stored in: ~/.codebuster/history.db
+
+PERFORMANCE MONITORING
+----------------------
+Get detailed performance metrics:
+
+    codebuster ./src --metrics                    # Show metrics in console
+    codebuster ./src --performance-report perf.json  # Generate JSON report
+
+Metrics include:
+    - Module execution times
+    - Memory usage
+    - Files scanned count
+    - Cache hit/miss rates
+
+================================================================================
+8. TROUBLESHOOTING
+================================================================================
+
+COLOR ISSUES ON WINDOWS
+-----------------------
+If colors don't work on Windows:
+    - Install colorama: pip install colorama
+    - Or use --no-color flag
+
+UNICODE ERRORS
+--------------
+If you see UnicodeEncodeError:
+    - Use --no-color flag
+    - Set environment variable: PYTHONIOENCODING=utf-8
+
+SLOW SCANNING
+-------------
+To speed up scans:
+    - Use -j 0 for parallel SAST scanning
+    - Use -T5 for faster DAST (if appropriate)
+    - Reduce --max-size for smaller files
+    - Use --exclude to skip unnecessary modules
+
+FALSE POSITIVES
+---------------
+To handle false positives:
+    - Use --suppress with suppression file
+    - Adjust --min-severity to filter out low-severity findings
+    - Create custom rules to override severity
+    - Use --exclude to skip problematic modules
+
+MISSING DEPENDENCIES
+--------------------
+Codebuster works with standard library only, but some features benefit from:
+    - requests: Better HTTP handling
+    - lxml/beautifulsoup4: Better HTML parsing
+    - pyyaml: YAML config support
+    - tqdm: Progress bars
+    - colorama: Windows colors
+
+Install all optional dependencies:
+    pip install requests lxml beautifulsoup4 pyyaml tqdm colorama regex
+
+For async DAST (3-5x faster):
+    pip install aiohttp asyncio-throttle
+
+For deep AST analysis:
+    pip install tree-sitter tree-sitter-python tree-sitter-javascript
+
+GIT HISTORY SCANNING ERRORS
+---------------------------
+If git history scanning fails:
+    - Ensure target is a git repository
+    - Use --no-git to skip git scanning
+    - Check git is installed and accessible
+
+DAST/NUCLEI PERMISSION ERRORS
+------------------------------
+DAST and Nuclei make real HTTP requests. Only scan:
+    - Systems you own
+    - Systems with explicit written permission
+
+Legal warning is displayed before DAST/Nuclei scans.
+
+CONFIG FILE NOT FOUND
+---------------------
+If config file is not found:
+    - Create ~/.codebuster/config.yaml manually
+    - Or use --config to specify path
+    - Config files are optional - tool works without them
+
+OUTPUT FILE PERMISSIONS
+-----------------------
+If unable to write output files:
+    - Check file permissions
+    - Ensure directory exists
+    - Use absolute paths if needed
+
+================================================================================
+9. EXIT CODES
+================================================================================
+
+    0    Scan completed successfully
+    1    Findings found at or above --fail-on severity
+    1    Error occurred during scanning
+
+Use --fail-on for CI/CD integration:
+    codebuster ./src --fail-on CRITICAL
+    # Exit code 1 if any CRITICAL findings found
+
+================================================================================
+10. ENVIRONMENT VARIABLES
+================================================================================
+
+    HTTP_PROXY          Proxy for HTTP requests (DAST)
+    HTTPS_PROXY         Proxy for HTTPS requests (DAST)
+    CODEBUSTER_HISTORY_DB   Path to scan history database
+    NO_COLOR            Disable colored output (same as --no-color)
+
+================================================================================
+11. FILE STRUCTURE
+================================================================================
+
+After installation, Codebuster creates:
+    ~/.codebuster/
+        config.yaml          # User configuration
+        history.db           # Scan history database
+        suppressions.yaml    # Suppression rules
+        rules/               # Custom rules directory
+
+================================================================================
+12. QUICK REFERENCE
+================================================================================
+
+COMMAND                               WHAT IT DOES
+-------                               ------------
+codebuster app.py                     Scan a file (auto)
+codebuster ./project                  Scan a directory (auto)
+codebuster http://localhost           Web scan (auto)
+codebuster ./src http://localhost     Full scan (all 5 modules)
+codebuster -sS ./src                  SAST only
+codebuster -sC ./src                  Secrets only
+codebuster -sD .                      CVE dependency scan only
+codebuster -sW http://t               Web/DAST only
+codebuster -sN http://t               Nuclei only
+codebuster -A ./src                   Aggressive (all + verbose)
+codebuster -T4 http://t               Fast timing
+codebuster -sN --script vuln http://t CVE templates
+codebuster ./src -oH report.html      HTML report
+codebuster ./src -oS out.sarif        SARIF report
+codebuster ./src -oA scan             All formats at once
+codebuster ./src --fail-on critical   CI/CD gate
+codebuster ./src --deep -j 4          Deep scan with 4 jobs
+codebuster --help                     Full help
+codebuster --version                  Version info
+codebuster --list-rules               All built-in rules
+codebuster --list-scripts             Nuclei categories
+
+================================================================================
+13. SUPPORTED LANGUAGES
+================================================================================
+
+SAST supports:
+    Python, JavaScript, TypeScript, Java, Go, PHP, Ruby, C, C++,
+    C#, Rust, Kotlin, Swift, Shell, YAML, Terraform
+
+SCA supports:
+    PyPI (requirements.txt, Pipfile.lock, pyproject.toml)
+    NPM (package.json, package-lock.json, yarn.lock)
+    Maven (pom.xml)
+    Go (go.mod)
+    Rubygems (Gemfile.lock)
+    Cargo (Cargo.lock)
+    Composer (composer.lock)
+
+================================================================================
+14. FINDING SEVERITY LEVELS
+================================================================================
+
+    CRITICAL    Immediate action required (RCE, SQL injection, hardcoded secrets)
+    HIGH        Serious security issues (command injection, path traversal)
+    MEDIUM      Moderate risk (weak crypto, missing headers)
+    LOW         Minor issues (information disclosure)
+    INFO        Informational findings (best practices)
+
+================================================================================
+15. MODULE COUNTERS
+================================================================================
+
+Each module uses its own counter for finding IDs:
+    SAST-0001, SAST-0002, ...    (SAST findings)
+    SEC-0001, SEC-0002, ...       (Secrets findings)
+    SCA-0001, SCA-0002, ...      (SCA findings)
+    DAST-0001, DAST-0002, ...     (DAST findings)
+    NUCL-0001, NUCL-0002, ...     (Nuclei findings)
+    TAINT-0001, TAINT-0002, ...   (Taint analysis findings)
+
+================================================================================
+16. BEST PRACTICES
+================================================================================
+
+1. Start with default scan to see all findings
+2. Use --min-severity to focus on critical issues
+3. Use --deep for production codebases
+4. Enable --suppress for known false positives
+5. Use --fail-on in CI/CD pipelines
+6. Generate HTML reports for team review
+7. Use SARIF for GitHub integration
+8. Run --list-rules to understand what's being checked
+9. Use -v for debugging scan issues
+10. Review suppression file regularly
+
+================================================================================
+17. LEGAL NOTICE
+================================================================================
+
+SAST, Secrets, and SCA modules only read local files - always safe to run.
+
+DAST and Nuclei make real HTTP requests to target systems.
+ONLY SCAN SYSTEMS YOU OWN OR HAVE EXPLICIT WRITTEN PERMISSION TO TEST.
+
+Unauthorized scanning may violate computer misuse laws in your jurisdiction.
+
+================================================================================
+                    END OF CODEBUSTER USER GUIDE
+                    For more information, run: codebuster --help
+================================================================================

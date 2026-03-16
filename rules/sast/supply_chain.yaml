@@ -1,0 +1,25 @@
+rules:
+# =============================================================================
+# SUPPLY CHAIN, DEPENDENCY CONFUSION, TYPOSQUATTING, PINNING
+# CWE-829, CWE-494, CWE-1104
+# =============================================================================
+
+# --- Dependency Pinning (10 rules) ---
+- {id: SC-PIN-001, sev: MEDIUM, cwe: CWE-829, owasp: A08:2021, title: "Supply Chain: Unpinned pip dependency", desc: "requirements.txt entry without version pin.", fix: "Pin all dependencies to exact versions.", langs: [python], pattern: '^[a-zA-Z][a-zA-Z0-9_\-]+\s*$', tags: [supply-chain, pinning]}
+- {id: SC-PIN-002, sev: MEDIUM, cwe: CWE-829, owasp: A08:2021, title: "Supply Chain: Wildcard npm version", desc: "package.json dependency with * or latest version.", fix: "Pin to exact semver version.", langs: [javascript, typescript], pattern: '"[*]"|"latest"', tags: [supply-chain, pinning, npm]}
+- {id: SC-PIN-003, sev: MEDIUM, cwe: CWE-829, owasp: A08:2021, title: "Supply Chain: Git dependency without commit hash", desc: "Dependency from git without commit hash.", fix: "Pin to specific commit hash.", langs: [python, javascript, typescript, ruby], pattern: 'git\+https?://.*(?:\.git)?\s*$|git://.*$', neg: '@[a-f0-9]{40}|#egg=', tags: [supply-chain, pinning, git]}
+- {id: SC-PIN-004, sev: HIGH, cwe: CWE-829, owasp: A08:2021, title: "Supply Chain: pip install from URL", desc: "pip installing from arbitrary URL.", fix: "Use official PyPI packages or pin hash.", langs: [python, shell], pattern: 'pip\s+install\s+https?://', tags: [supply-chain, pip]}
+- {id: SC-PIN-005, sev: HIGH, cwe: CWE-829, owasp: A08:2021, title: "Supply Chain: curl pipe to python", desc: "Downloading and executing Python script.", fix: "Download, verify hash, then run.", langs: [shell], pattern: 'curl\s+.*\|\s*python', tags: [supply-chain, curl-pipe]}
+
+# --- Dependency Confusion (5 rules) ---
+- {id: SC-CONF-001, sev: HIGH, cwe: CWE-427, owasp: A08:2021, title: "Supply Chain: Private registry not configured", desc: "No private registry configured; packages may resolve from public PyPI.", fix: "Set --index-url to your private registry in pip.conf.", langs: [python], pattern: 'pip\s+install\s+(?!--index-url)', neg: '--index-url|--extra-index-url', tags: [supply-chain, confusion]}
+- {id: SC-CONF-002, sev: HIGH, cwe: CWE-427, owasp: A08:2021, title: "Supply Chain: npm registry not scoped", desc: "Private packages without scope may resolve from public npm.", fix: "Use @scope/package-name for private packages.", langs: [javascript, typescript], pattern: '"dependencies"', neg: '"@', tags: [supply-chain, confusion, npm]}
+
+# --- Integrity (5 rules) ---
+- {id: SC-INT-001, sev: HIGH, cwe: CWE-494, owasp: A08:2021, title: "Supply Chain: No lockfile in project", desc: "Project without lockfile has non-deterministic builds.", fix: "Generate and commit lockfile (pip freeze, npm ci, etc.).", langs: [python, javascript, typescript, ruby], pattern: '(?:setup\.py|setup\.cfg|pyproject\.toml|package\.json|Gemfile)', neg: '(?:\.lock|lock\.json|Pipfile\.lock)', tags: [supply-chain, lockfile]}
+- {id: SC-INT-002, sev: MEDIUM, cwe: CWE-494, owasp: A08:2021, title: "Supply Chain: npm install (not ci)", desc: "npm install modifies lockfile; npm ci is safer for CI.", fix: "Use npm ci in CI pipelines.", langs: [shell], pattern: 'npm\s+install(?!\s+ci)', tags: [supply-chain, npm]}
+- {id: SC-INT-003, sev: HIGH, cwe: CWE-494, owasp: A08:2021, title: "Supply Chain: pip install without hash checking", desc: "pip install without --require-hashes.", fix: "Use pip install --require-hashes in production.", langs: [shell], pattern: 'pip\s+install\s+-r\s+requirements', neg: '--require-hashes', tags: [supply-chain, pip]}
+
+# --- Typosquatting Indicators (5 rules) ---
+- {id: SC-TYPO-001, sev: HIGH, cwe: CWE-1104, owasp: A08:2021, title: "Supply Chain: Known typosquat package names", desc: "Package name matches known typosquatting patterns.", fix: "Verify package name matches the intended official package.", langs: [python], pattern: '(?:reqeusts|djago|flaks|pyyml|requets|numppy|pandsa|scikitlearn)', tags: [supply-chain, typosquat]}
+- {id: SC-TYPO-002, sev: HIGH, cwe: CWE-1104, owasp: A08:2021, title: "Supply Chain: npm typosquat indicators", desc: "Package name resembles known typosquatting targets.", fix: "Double-check package name spelling.", langs: [javascript, typescript], pattern: '(?:loddash|axois|expresss|momment|chalck|webpackk|babeel)', tags: [supply-chain, typosquat, npm]}

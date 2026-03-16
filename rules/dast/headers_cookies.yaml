@@ -1,0 +1,113 @@
+passive_checks:
+# =============================================================================
+# EXPANDED PASSIVE CHECKS - Headers, Cookies, Information Disclosure
+# =============================================================================
+
+# --- Security Headers (12 checks) ---
+- id: DAST-HDR-STS
+  sev: HIGH
+  title: Missing Strict-Transport-Security
+  cwe: CWE-319
+  owasp: A05:2021
+  match: {type: header_missing, header: Strict-Transport-Security}
+  desc: HSTS header missing allows protocol downgrade.
+  fix: Add Strict-Transport-Security header.
+
+- id: DAST-HDR-CSP
+  sev: MEDIUM
+  title: Missing Content-Security-Policy
+  cwe: CWE-79
+  owasp: A03:2021
+  match: {type: header_missing, header: Content-Security-Policy}
+  desc: CSP missing allows XSS.
+  fix: Define a restrictive CSP.
+
+- id: DAST-HDR-XFO
+  sev: MEDIUM
+  title: Missing X-Frame-Options
+  cwe: CWE-1021
+  owasp: A05:2021
+  match: {type: header_missing, header: X-Frame-Options}
+  desc: Missing X-Frame-Options allows clickjacking.
+  fix: Add X-Frame-Options DENY.
+
+- id: DAST-HDR-XCTO
+  sev: LOW
+  title: Missing X-Content-Type-Options
+  cwe: CWE-16
+  owasp: A05:2021
+  match: {type: header_missing, header: X-Content-Type-Options}
+  desc: Missing X-Content-Type-Options allows MIME sniffing.
+  fix: Add X-Content-Type-Options nosniff.
+
+- id: DAST-HDR-REF
+  sev: LOW
+  title: Missing Referrer-Policy
+  cwe: CWE-359
+  owasp: A05:2021
+  match: {type: header_missing, header: Referrer-Policy}
+  desc: Missing Referrer-Policy may leak referrer.
+  fix: Add Referrer-Policy strict-origin-when-cross-origin.
+
+- id: DAST-HDR-PERM
+  sev: LOW
+  title: Missing Permissions-Policy
+  cwe: CWE-693
+  owasp: A05:2021
+  match: {type: header_missing, header: Permissions-Policy}
+  desc: Missing Permissions-Policy may allow unwanted features.
+  fix: Add Permissions-Policy.
+
+- id: DAST-HDR-XXSS
+  sev: LOW
+  title: Missing X-XSS-Protection
+  cwe: CWE-79
+  owasp: A03:2021
+  match: {type: header_missing, header: X-XSS-Protection}
+  desc: Missing X-XSS-Protection header.
+  fix: Add X-XSS-Protection 1; mode=block.
+
+- id: DAST-HDR-COEP
+  sev: LOW
+  title: Missing Cross-Origin-Embedder-Policy
+  cwe: CWE-16
+  owasp: A05:2021
+  match: {type: header_missing, header: Cross-Origin-Embedder-Policy}
+  desc: Missing COEP header.
+  fix: Add Cross-Origin-Embedder-Policy require-corp.
+
+- id: DAST-HDR-COOP
+  sev: LOW
+  title: Missing Cross-Origin-Opener-Policy
+  cwe: CWE-16
+  owasp: A05:2021
+  match: {type: header_missing, header: Cross-Origin-Opener-Policy}
+  desc: Missing COOP header.
+  fix: Add Cross-Origin-Opener-Policy same-origin.
+
+- id: DAST-HDR-CORP
+  sev: LOW
+  title: Missing Cross-Origin-Resource-Policy
+  cwe: CWE-16
+  owasp: A05:2021
+  match: {type: header_missing, header: Cross-Origin-Resource-Policy}
+  desc: Missing CORP header.
+  fix: Add Cross-Origin-Resource-Policy same-origin.
+
+- id: DAST-HDR-CACHECTL
+  sev: MEDIUM
+  title: Missing Cache-Control on sensitive page
+  cwe: CWE-525
+  owasp: A05:2021
+  match: {type: header_missing, header: Cache-Control}
+  desc: Missing Cache-Control may cache sensitive content.
+  fix: Add Cache-Control no-store for sensitive pages.
+
+- id: DAST-HDR-PRAGMA
+  sev: LOW
+  title: Missing Pragma no-cache
+  cwe: CWE-525
+  owasp: A05:2021
+  match: {type: header_missing, header: Pragma}
+  desc: Missing Pragma header on sensitive pages.
+  fix: Add Pragma no-cache for HTTP/1.0 compat.

